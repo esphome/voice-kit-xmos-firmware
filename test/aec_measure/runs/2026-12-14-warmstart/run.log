@@ -1,0 +1,90 @@
+192.168.68.100: Connection error occurred: [Errno 104] Connection reset by peer
+  volume {'value': 0.5}
+  announce {'file': 'ann_b'}
+  announcing 
+  announce_end 
+--- warm start round 1 ---
+  forget_filter 
+  restart 
+  volume {'value': 0.5}
+  filter loaded at boot: False (expected False)
+cold_1
+  announce {'file': 'ann_a'}
+  announcing 
+  announce_end 
+  saved 14.5 s, 0 frames lost
+  announce {'file': 'ann_b'}
+  announcing 
+  announce_end 
+  filter saved (1 this boot)
+  restart 
+  volume {'value': 0.5}
+  filter loaded at boot: True (expected True)
+restored_1
+  announce {'file': 'ann_a'}
+  announcing 
+  announce_end 
+  saved 14.5 s, 0 frames lost
+--- warm start round 2 ---
+  forget_filter 
+  restart 
+  volume {'value': 0.5}
+  filter loaded at boot: False (expected False)
+cold_2
+  announce {'file': 'ann_a'}
+  announcing 
+  announce_end 
+  saved 14.5 s, 0 frames lost
+  announce {'file': 'ann_b'}
+  announcing 
+  announce_end 
+  filter saved (1 this boot)
+  restart 
+  volume {'value': 0.5}
+  filter loaded at boot: True (expected True)
+restored_2
+  announce {'file': 'ann_a'}
+  announcing 
+  announce_end 
+  saved 14.5 s, 0 frames lost
+--- warm start round 3 ---
+  forget_filter 
+  restart 
+  volume {'value': 0.5}
+  filter loaded at boot: False (expected False)
+cold_3
+  announce {'file': 'ann_a'}
+  announcing 
+  announce_end 
+  saved 14.5 s, 256 frames lost
+  filter saved (1 this boot)
+  restart 
+  volume {'value': 0.5}
+  filter loaded at boot: True (expected True)
+restored_3
+  announce {'file': 'ann_a'}
+  announcing 
+  announce_end 
+  saved 14.5 s, 0 frames lost
+--- warm start round 4 ---
+  forget_filter 
+  restart 
+  volume {'value': 0.5}
+  filter loaded at boot: False (expected False)
+cold_4
+  announce {'file': 'ann_a'}
+  announcing 
+  announce_end 
+  saved 14.5 s, 0 frames lost
+  announce {'file': 'ann_b'}
+  announcing 
+  announce_end 
+  filter saved (1 this boot)
+  restart 
+  volume {'value': 0.5}
+  filter loaded at boot: True (expected True)
+restored_4
+  announce {'file': 'ann_a'}
+  announcing 
+  announce_end 
+  saved 14.5 s, 0 frames lost

@@ -9,14 +9,21 @@
 
 #define CONFIGURATION_SERVICER_RESID_CHANNEL_0_STAGE    0x30
 #define CONFIGURATION_SERVICER_RESID_CHANNEL_1_STAGE    0x40
+/* AEC reference gain: float32, little-endian, linear (see audio_pipeline_set_aec_ref_gain()) */
+#define CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN       0x50
+/* AEC warm start, 8 bytes. Read: status (see audio_pipeline_aec_warm_start_status()).
+ * Write: byte 0 is the action, 0 = erase the saved filters; the rest is ignored. */
+#define CONFIGURATION_SERVICER_RESID_AEC_WARM_START     0x51
 
-#define NUM_CONFIGURATION_SERVICER_RESID_CMDS           3
+#define NUM_CONFIGURATION_SERVICER_RESID_CMDS           5
 
 static control_cmd_info_t configuration_servicer_resid_cmd_map[] =
 {
     { CONFIGURATION_SERVICER_RESID_VNR_VALUE, 1, sizeof(uint8_t), CMD_READ_ONLY },
     { CONFIGURATION_SERVICER_RESID_CHANNEL_0_STAGE, 1, sizeof(uint8_t), CMD_READ_WRITE },
     { CONFIGURATION_SERVICER_RESID_CHANNEL_1_STAGE, 1, sizeof(uint8_t), CMD_READ_WRITE },
+    { CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN, 4, sizeof(uint8_t), CMD_READ_WRITE },
+    { CONFIGURATION_SERVICER_RESID_AEC_WARM_START, 8, sizeof(uint8_t), CMD_READ_WRITE },
 };
 
 enum e_pipeline_processing_stages

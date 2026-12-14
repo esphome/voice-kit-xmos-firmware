@@ -17,7 +17,21 @@
 #define APP_VERSION_MINOR   3
 #endif
 #ifndef APP_VERSION_PATCH
-#define APP_VERSION_PATCH   1
+/* Patch versions above 100 are development builds; ESPHome's voice_kit installs one
+ * over a stock 1.3.1 and reinstalls 1.3.1 when asked to.
+ * 104: AEC reference gain (CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN), so the host
+ *      can tell the AEC about volume changes made after the reference tap.
+ * 106: AEC warm start: the converged AEC filter is saved to flash and loaded at
+ *      boot (aec_warm_start.h, CONFIGURATION_SERVICER_RESID_AEC_WARM_START).
+ * 103, 105, 107: measurement builds (FFVA_MEASURE_AEC) of the one before: stage NONE
+ *      carries the packed AEC input, output and references.
+ * ESPHome's voice_kit sends the reference gain to 1.3.104 and later, and uses the warm
+ * start on 1.3.106 and later, so a release numbered above those keeps both. */
+#if FFVA_MEASURE_AEC
+#define APP_VERSION_PATCH   107
+#else
+#define APP_VERSION_PATCH   106
+#endif
 #endif
 
 /* Intertile port settings */
@@ -30,6 +44,9 @@
 #define appconfWW_SAMPLES_PORT         6
 #define appconfAUDIOPIPELINE_PORT      7
 #define appconfI2S_OUTPUT_SLAVE_PORT   8
+#define appconfAEC_REF_GAIN_PORT       9
+#define appconfAEC_WARM_T1_PORT        10  /* AEC warm start, tile 0 -> tile 1 */
+#define appconfAEC_WARM_T0_PORT        11  /* AEC warm start, tile 1 -> tile 0 */
 
 /* Application tile specifiers */
 #include "platform/driver_instances.h"
@@ -187,5 +204,6 @@
 #define appconfSPI_TASK_PRIORITY                  (configMAX_PRIORITIES/2 + 1)
 #define appconfQSPI_FLASH_TASK_PRIORITY           (configMAX_PRIORITIES/2 + 0)
 #define appconfWW_TASK_PRIORITY                   (configMAX_PRIORITIES/2 - 1)
+#define appconfAEC_WARM_TASK_PRIORITY             (configMAX_PRIORITIES/2 - 1)
 
 #endif /* APP_CONF_H_ */

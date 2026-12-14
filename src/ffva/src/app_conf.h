@@ -17,7 +17,11 @@
 #define APP_VERSION_MINOR   3
 #endif
 #ifndef APP_VERSION_PATCH
-#define APP_VERSION_PATCH   1
+/* 120: AGC hold: the AGC doesn't adapt while the speaker plays or on loud frames
+ * that aren't voice, and a limiter takes those frames
+ * (CONFIGURATION_SERVICER_RESID_AGC_MODE). Numbered apart from the AEC builds
+ * (104-107), so ESPHome's voice_kit can tell them apart. */
+#define APP_VERSION_PATCH   120
 #endif
 
 /* Intertile port settings */

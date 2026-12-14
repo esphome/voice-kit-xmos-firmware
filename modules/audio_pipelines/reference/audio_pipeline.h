@@ -26,4 +26,28 @@ int audio_pipeline_output(
         size_t ch_count,
         size_t frame_count);
 
+/**
+ * AGC mode. 1 (the default) holds the AGC while the speaker plays and on loud
+ * frames that aren't voice, with a limiter on those frames, so neither can leave
+ * the AGC channel turned down. 0 is lib_agc's ASR profile as it is.
+ *
+ * Call it on tile 0, where the AGC runs (as is the device control tile).
+ */
+void audio_pipeline_set_agc_mode(uint8_t mode);
+
+/**
+ * Puts the AGC back as at boot (lib_agc's ASR profile: gain 500), from its next
+ * frame. For tests, so each run starts from the same AGC state.
+ */
+void audio_pipeline_agc_reset(void);
+
+/**
+ * AGC status, 16 bytes:
+ *   [0] mode (see audio_pipeline_set_agc_mode())
+ *   [4..7] the AGC's gain, float32 little-endian, linear
+ *   [8..11] the hold limiter's gain, float32 little-endian, linear (1 = not limiting)
+ *   [12..15] frames held since boot, uint32 little-endian
+ */
+void audio_pipeline_agc_status(uint8_t status[16]);
+
 #endif /* AUDIO_PIPELINE_H_ */

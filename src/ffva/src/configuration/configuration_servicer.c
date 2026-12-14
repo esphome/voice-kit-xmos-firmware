@@ -13,6 +13,7 @@
 #include "servicer.h"
 #include "configuration_servicer.h"
 #include "configuration_common.h"
+#include "audio_pipeline.h"
 
 static uint8_t vnr_value = 0;
 
@@ -98,6 +99,20 @@ control_ret_t configuration_servicer_read_cmd(control_resource_info_t *res_info,
             payload[1] = channel_1_stage;
         }
         break;
+        case CONFIGURATION_SERVICER_RESID_AGC_MODE:
+        {
+            if (payload_len >= 1 + 16)
+            {
+                payload[0] = 0;
+                audio_pipeline_agc_status(&payload[1]);
+            }
+            else
+            {
+                ret = CONTROL_DATA_LENGTH_ERROR;
+                payload[0] = ret;
+            }
+        }
+        break;
         default:
         {
             // rtos_printf("CONFIGURATION_SERVICER UNHANDLED COMMAND!!!\n");
@@ -133,6 +148,22 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
             if (payload_len == 1)
             {
                 channel_1_stage = payload[0];
+            }
+        }
+        break;
+        case CONFIGURATION_SERVICER_RESID_AGC_MODE:
+        {
+            if (payload_len == 16 && payload[0] <= 1)
+            {
+                audio_pipeline_set_agc_mode(payload[0]);
+                if (payload[1] == 1)
+                {
+                    audio_pipeline_agc_reset();
+                }
+            }
+            else
+            {
+                ret = CONTROL_DATA_LENGTH_ERROR;
             }
         }
         break;

@@ -2,7 +2,6 @@
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
 
 /* STD headers */
-#include <math.h>
 #include <string.h>
 #include <stdint.h>
 #include <xcore/hwtimer.h>
@@ -12,7 +11,6 @@
 #include "task.h"
 #include "timers.h"
 #include "queue.h"
-#include "semphr.h"
 #include "stream_buffer.h"
 
 /* Library headers */
@@ -22,7 +20,6 @@
 #include "app_conf.h"
 #include "audio_pipeline.h"
 #include "audio_pipeline_dsp.h"
-#include "aec_warm_start.h"
 
 #if appconfAUDIO_PIPELINE_FRAME_ADVANCE != 240
 #error This pipeline is only configured for 240 frame advance
@@ -78,199 +75,6 @@ static void scale_reference(frame_data_t *frame_data)
         }
     }
 }
-
-/* AEC warm start, tile 1 side (see aec_warm_start.h) */
-enum { WARM_OP_NONE = 0, WARM_OP_RESTORE, WARM_OP_FETCH };
-
-/* Staging for the block in flight, and the message it travels in */
-static aec_warm_msg_t DWORD_ALIGNED warm_msg;
-/* A block copy for stage_aec() to do between frames, and its completion */
-static volatile int warm_op = WARM_OP_NONE;
-static volatile unsigned warm_op_index;
-static SemaphoreHandle_t warm_op_done;
-
-/* Save policy state, owned by stage_aec(). aec_warm_t1() only reads warm_save_wanted,
- * sets warm_saving, and reports the end of a save through warm_save_result. */
-enum { WARM_RESULT_NONE = 0, WARM_RESULT_SAVED, WARM_RESULT_ABANDONED };
-static unsigned warm_good_frames;
-static uint32_t warm_frames_since_save;
-static unsigned warm_saves;
-static volatile int warm_save_wanted;
-static volatile int warm_saving;      /* a save is fetching blocks */
-static volatile int warm_save_abort;  /* the filter was replaced mid-save */
-static volatile int warm_save_result;
-static float_s32_t warm_erle_factor;
-static float_s32_t warm_ref_active;
-
-static bfp_complex_s32_t *warm_block(unsigned index)
-{
-    const unsigned per_y = AEC_MAX_X_CHANNELS * AEC_MAIN_FILTER_PHASES;
-    return &aec_state.aec_main_state.H_hat[index / per_y][index % per_y];
-}
-
-/* In stage_aec(), before the frame: the filter isn't in use */
-static void warm_do_op(void)
-{
-    const int op = warm_op;
-    if (op == WARM_OP_NONE) {
-        return;
-    }
-    bfp_complex_s32_t *h = warm_block(warm_op_index);
-    aec_warm_block_t *b = &warm_msg.block;
-    if (op == WARM_OP_RESTORE) {
-        memcpy(h->data, b->data, sizeof(b->data));
-        h->exp = b->exp;
-        h->hr = b->hr;
-    } else {
-        memcpy(b->data, h->data, sizeof(b->data));
-        b->exp = h->exp;
-        b->hr = h->hr;
-    }
-    warm_op = WARM_OP_NONE;
-    xSemaphoreGive(warm_op_done);
-}
-
-/* In stage_aec(), after the frame */
-static void warm_track(void)
-{
-    aec_state_t *main_state = &aec_state.aec_main_state;
-    aec_shared_state_t *shared = main_state->shared_state;
-
-    const int result = warm_save_result;
-    if (result != WARM_RESULT_NONE) {
-        if (result == WARM_RESULT_SAVED) {
-            warm_saves++;
-            warm_frames_since_save = 0;
-        }
-        /* Saved or not, it takes another AEC_WARM_GOOD_FRAMES to try again */
-        warm_good_frames = 0;
-        warm_save_wanted = 0;
-        warm_save_result = WARM_RESULT_NONE;
-        warm_saving = 0;
-    }
-    if (warm_saving) {
-        for (int ch = 0; ch < AEC_MAX_Y_CHANNELS; ch++) {
-            if (shared->shadow_filter_params.shadow_flag[ch] == COPY) {
-                warm_save_abort = 1;
-            }
-        }
-        return;
-    }
-    if (warm_frames_since_save < UINT32_MAX) {
-        warm_frames_since_save++;
-    }
-
-    int ref_active = 0;
-    for (int ch = 0; ch < AEC_MAX_X_CHANNELS; ch++) {
-        if (float_s32_gt(shared->x_ema_energy[ch], warm_ref_active)) {
-            ref_active = 1;
-        }
-    }
-    int good = ref_active;
-    for (int ch = 0; ch < AEC_MAX_Y_CHANNELS && good; ch++) {
-        /* ERLE = mic energy / output energy */
-        if (!float_s32_gt(shared->y_ema_energy[ch],
-                          float_s32_mul(main_state->error_ema_energy[ch], warm_erle_factor))) {
-            good = 0;
-        }
-    }
-    if (good && warm_good_frames < AEC_WARM_GOOD_FRAMES) {
-        warm_good_frames++;
-    }
-    if (warm_good_frames >= AEC_WARM_GOOD_FRAMES &&
-        (warm_saves == 0 || warm_frames_since_save >= AEC_WARM_SAVE_INTERVAL_FRAMES)) {
-        warm_save_wanted = 1;
-    }
-}
-
-static void warm_run_op(int op, unsigned index)
-{
-    warm_op_index = index;
-    warm_op = op;
-    xSemaphoreTake(warm_op_done, portMAX_DELAY);
-}
-
-static void warm_reply(uint8_t type, uint8_t flag, uint16_t index)
-{
-    aec_warm_msg_hdr_t hdr = { .type = type, .flag = flag, .index = index };
-    rtos_intertile_tx(intertile_ctx, appconfAEC_WARM_T0_PORT, &hdr, sizeof(hdr));
-}
-
-static void warm_drain(size_t len)
-{
-    uint8_t junk[16];
-    while (len > 0) {
-        size_t n = len < sizeof(junk) ? len : sizeof(junk);
-        rtos_intertile_rx_data(intertile_ctx, junk, n);
-        len -= n;
-    }
-}
-
-/* Answers tile 0. Every request gets exactly one reply. */
-static void aec_warm_t1(void *arg)
-{
-    (void) arg;
-    for (;;) {
-        aec_warm_msg_hdr_t hdr;
-        size_t len = rtos_intertile_rx_len(intertile_ctx, appconfAEC_WARM_T1_PORT, portMAX_DELAY);
-        if (len < sizeof(hdr)) {
-            warm_drain(len);
-            continue;
-        }
-        rtos_intertile_rx_data(intertile_ctx, &hdr, sizeof(hdr));
-        len -= sizeof(hdr);
-
-        if (hdr.type == AEC_WARM_MSG_RESTORE) {
-            int ok = (len == sizeof(aec_warm_block_t) && hdr.index < AEC_WARM_BLOCKS);
-            if (ok) {
-                rtos_intertile_rx_data(intertile_ctx, &warm_msg.block, sizeof(warm_msg.block));
-                len = 0;
-            }
-            warm_drain(len);
-            if (ok) {
-                warm_run_op(WARM_OP_RESTORE, hdr.index);
-            }
-            warm_reply(AEC_WARM_MSG_ACK, ok, hdr.index);
-            continue;
-        }
-        warm_drain(len);
-
-        switch (hdr.type) {
-        case AEC_WARM_MSG_RESTORE_DONE:
-            rtos_printf("AEC warm start: %s\n", hdr.flag ? "filter loaded" : "no saved filter");
-            warm_reply(AEC_WARM_MSG_ACK, 1, 0);
-            break;
-        case AEC_WARM_MSG_POLL:
-            warm_reply(AEC_WARM_MSG_STATUS, warm_save_wanted, 0);
-            break;
-        case AEC_WARM_MSG_FETCH:
-            if (hdr.index < AEC_WARM_BLOCKS) {
-                if (hdr.index == 0) {
-                    warm_save_abort = 0;
-                    warm_saving = 1;
-                }
-                warm_run_op(WARM_OP_FETCH, hdr.index);
-                warm_msg.hdr.type = AEC_WARM_MSG_BLOCK;
-                warm_msg.hdr.flag = warm_save_abort;
-                warm_msg.hdr.index = hdr.index;
-                rtos_intertile_tx(intertile_ctx, appconfAEC_WARM_T0_PORT, &warm_msg, sizeof(warm_msg));
-            } else {
-                warm_reply(AEC_WARM_MSG_BLOCK, 1, hdr.index);  /* hdr only: tile 0 aborts */
-            }
-            break;
-        case AEC_WARM_MSG_SAVE_DONE:
-            /* stage_aec() applies it, and clears warm_saving */
-            warm_save_result = hdr.flag ? WARM_RESULT_SAVED : WARM_RESULT_ABANDONED;
-            rtos_printf("AEC warm start: save %s\n", hdr.flag ? "done" : "abandoned");
-            warm_reply(AEC_WARM_MSG_ACK, 1, 0);
-            break;
-        default:
-            warm_reply(AEC_WARM_MSG_ACK, 0, 0);
-            break;
-        }
-    }
-}
-
 
 static void *audio_pipeline_input_i(void *input_app_data)
 {
@@ -386,7 +190,6 @@ static void stage_aec(frame_data_t *frame_data)
     memcpy(mic0_in, frame_data->samples[0], sizeof(mic0_in));
 #endif
     scale_reference(frame_data);
-    warm_do_op();
 
     aec_process_frame_1thread(
             &aec_state.aec_main_state,
@@ -395,7 +198,6 @@ static void stage_aec(frame_data_t *frame_data)
             NULL,
             frame_data->samples,
             frame_data->aec_reference_audio_samples);
-    warm_track();
 
     frame_data->max_ref_energy = aec_calc_max_input_energy(
                                     frame_data->aec_reference_audio_samples,
@@ -448,18 +250,6 @@ void audio_pipeline_init(
     xTaskCreate((TaskFunction_t) aec_ref_gain_rx,
                 "aec_ref_gain_rx",
                 RTOS_THREAD_STACK_SIZE(aec_ref_gain_rx),
-                NULL,
-                appconfAUDIO_PIPELINE_TASK_PRIORITY,
-                NULL);
-
-    /* ERLE >= AEC_WARM_ERLE_DB as a power ratio */
-    warm_erle_factor = f32_to_float_s32(powf(10.0f, AEC_WARM_ERLE_DB / 10.0f));
-    warm_ref_active = f32_to_float_s32(AEC_WARM_REF_ACTIVE_ENERGY);
-    warm_op_done = xSemaphoreCreateBinary();
-    configASSERT(warm_op_done);
-    xTaskCreate((TaskFunction_t) aec_warm_t1,
-                "aec_warm_t1",
-                RTOS_THREAD_STACK_SIZE(aec_warm_t1),
                 NULL,
                 appconfAUDIO_PIPELINE_TASK_PRIORITY,
                 NULL);

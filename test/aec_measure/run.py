@@ -12,10 +12,6 @@ at the DAC.
 "AEC volume tracking" switch (XMOS 1.3.104+, voice_kit audio_dac) off and then on.
 compare.py puts the two side by side.
 
---cases warmstart (XMOS 1.3.106+) measures the AEC warm start. Each of --reps rounds
-erases the saved filter and reboots ("cold_N": the first announcement from a zero
-filter), plays announcements until the XMOS reports a save, then reboots again
-("restored_N": the first announcement with the filter loaded from flash).
 """
 
 from __future__ import annotations
@@ -32,11 +28,9 @@ from pathlib import Path
 
 from aioesphomeapi import (
     APIClient,
-    BinarySensorState,
     MediaPlayerCommand,
     MediaPlayerEntityState,
     MediaPlayerState,
-    SensorState,
 )
 
 import capture
@@ -79,11 +73,6 @@ class Device:
         self.mp_key = 0
         self.restart_key = 0
         self.tracking_key = 0
-        self.forget_key = 0
-        self.saves_key = 0
-        self.loaded_key = 0
-        self.filter_saves = 0
-        self.filter_loaded: bool | None = None
         self.state = MediaPlayerState.NONE
         self.state_changed = asyncio.Event()
 
@@ -106,24 +95,12 @@ class Device:
                 self.restart_key = e.key
             elif type(e).__name__ == "SwitchInfo" and e.object_id == "aec_volume_tracking":
                 self.tracking_key = e.key
-            elif type(e).__name__ == "ButtonInfo" and e.object_id == "forget_aec_filter":
-                self.forget_key = e.key
-            elif type(e).__name__ == "SensorInfo" and e.object_id == "aec_filter_saves":
-                self.saves_key = e.key
-            elif type(e).__name__ == "BinarySensorInfo" and e.object_id == "aec_filter_loaded":
-                self.loaded_key = e.key
-        self.filter_saves = 0
-        self.filter_loaded = None
         self.client.subscribe_states(self._on_state)
 
     def _on_state(self, state) -> None:
         if isinstance(state, MediaPlayerEntityState) and state.key == self.mp_key:
             self.state = state.state
             self.state_changed.set()
-        elif isinstance(state, SensorState) and state.key == self.saves_key and not state.missing_state:
-            self.filter_saves = int(state.state)
-        elif isinstance(state, BinarySensorState) and state.key == self.loaded_key and not state.missing_state:
-            self.filter_loaded = bool(state.state)
 
     async def wait_state(self, predicate, timeout: float) -> bool:
         deadline = time.time() + timeout
@@ -178,29 +155,6 @@ class Device:
         self.client.switch_command(self.tracking_key, on)
         self.mark("tracking", value=on)
         await asyncio.sleep(0.5)
-
-    async def forget_filter(self) -> None:
-        if not self.forget_key:
-            raise RuntimeError("The device has no 'Forget AEC filter' button")
-        self.client.button_command(self.forget_key)
-        self.mark("forget_filter")
-        await asyncio.sleep(3)  # the XMOS erases it within its 1 s poll
-
-    async def wait_filter_saves(self, n: int, timeout: float) -> bool:
-        deadline = time.time() + timeout
-        while self.filter_saves < n:
-            if time.time() > deadline:
-                return False
-            await asyncio.sleep(0.5)
-        return True
-
-    async def wait_filter_loaded_known(self, timeout: float = 15) -> bool | None:
-        """The XMOS loads at boot + 1 s; voice_kit polls every 5 s and logs changes only,
-        so 'not loaded' (the initial value) can only be trusted after a poll or two."""
-        deadline = time.time() + timeout
-        while self.filter_loaded is not True and time.time() < deadline:
-            await asyncio.sleep(0.5)
-        return self.filter_loaded
 
     async def stop(self) -> None:
         self.client.media_player_command(self.mp_key, command=MediaPlayerCommand.STOP)
@@ -297,34 +251,6 @@ async def run_cases(args, dev: Device, s: Session, tracking: bool | None) -> Non
         await s.record("max_steady", lambda: dev.announce("ann_a"))
         await dev.volume(base)
 
-    if "warmstart" in cases:
-        async def reboot():
-            await dev.restart()
-            await wait_stream(cap)
-            await set_tracking()
-            await dev.volume(base)
-
-        for r in range(1, args.reps + 1):
-            print(f"--- warm start round {r} ---")
-            await dev.forget_filter()
-            await reboot()
-            loaded = await dev.wait_filter_loaded_known(12)
-            print(f"  filter loaded at boot: {loaded} (expected False)")
-            await s.record(f"cold_{r}", lambda: dev.announce("ann_a"))
-
-            for _ in range(4):
-                if await dev.wait_filter_saves(1, 6):
-                    break
-                await dev.announce("ann_b")
-            if not await dev.wait_filter_saves(1, 10):
-                raise RuntimeError("The XMOS never saved its AEC filter")
-            print(f"  filter saved ({dev.filter_saves} this boot)")
-
-            await reboot()
-            loaded = await dev.wait_filter_loaded_known(15)
-            print(f"  filter loaded at boot: {loaded} (expected True)")
-            await s.record(f"restored_{r}", lambda: dev.announce("ann_a"))
-
     if "music" in cases:
         async def music_then_announcement(name):
             await dev.play_music(name)
@@ -367,8 +293,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--stimuli", type=Path, default=HERE / "stimuli")
     parser.add_argument("--cases", nargs="+", default=["cold", "volume", "max", "music"],
-                        choices=["smoke", "cold", "volume", "max", "music", "warmstart"])
-    parser.add_argument("--reps", type=int, default=3, help="Rounds of the warmstart case")
+                        choices=["smoke", "cold", "volume", "max", "music"])
     parser.add_argument("--base-volume", type=float, default=0.5)
     parser.add_argument("--steps", type=int, nargs="+", default=[1, 3, 6], help="Dial clicks per volume step")
     parser.add_argument("--music", nargs="+", default=["music"], help="Music stimuli for the music case")

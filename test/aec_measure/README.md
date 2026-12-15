@@ -6,30 +6,20 @@ and with an announcement over stereo music.
 
 ## Pieces
 
-- **XMOS firmware 1.3.107**, built with `-DFFVA_MEASURE_AEC=ON`. Stage NONE then
+- **XMOS firmware 1.3.105**, built with `-DFFVA_MEASURE_AEC=ON`. Stage NONE then
   carries what the AEC saw and produced, two 16-bit signals per 32-bit sample:
   - channel 0: mic 0 into the AEC (after the static delay), and reference L;
   - channel 1: mic 0 out of the AEC, and reference R.
 
   See `measure_pack()` in `modules/audio_pipelines/reference/fixed_delay/audio_pipeline_t1.c`.
   The references are packed after the reference gain (below) has been applied.
-  1.3.103 was the same build without the reference gain, and 1.3.105 the same
-  without the warm start.
+  1.3.103 was the same build without the reference gain.
 - **AEC reference gain** (1.3.104 and later, all builds): I2C command 0x50 on
   resource 241 takes a float32 gain that multiplies both references before the
   AEC. The ESP32 `voice_kit` component sets it to the AIC3204 DAC's digital gain,
   so a volume change no longer looks like a room change to the AEC. Set
   `aec_reference_gain_tracking: false`, or turn off the "AEC volume tracking"
   switch in the measurement yaml, to keep the gain at 1.
-- **AEC warm start** (1.3.106 and later, all builds): the XMOS saves the converged
-  main AEC filter to the end of its flash and loads it at boot
-  (`modules/audio_pipelines/reference/fixed_delay/aec_warm_start.h`).
-  - It saves after 3 s of playback with ≥ 12 dB ERLE on both mics: once per boot,
-    then at most once an hour.
-  - I2C command 0x51 reads the status (filter loaded at boot, saves since) and, with
-    a 0 written, erases the saved filter.
-  - The measurement yaml has a "Forget AEC filter" button and "AEC filter loaded" /
-    "AEC filter saves" sensors.
 - **ESPHome config** `vpe-measure-aec.local.yaml` in home-assistant-voice-pe. It
   selects stage NONE on both channels and adds `esphome/components/aec_capture`,
   which streams both raw channels over UDP to `capture_host` (this PC).
@@ -67,7 +57,7 @@ PYTHONPATH=<aioesphomeapi copy without .so files> ~/.pyenv/versions/esphome/bin/
 ~/.pyenv/versions/ir-capture/bin/python analyze.py runs/<name>
 ```
 
-`--cases` picks from `smoke cold volume max music warmstart`; `--steps` sets the dial clicks
+`--cases` picks from `smoke cold volume max music`; `--steps` sets the dial clicks
 per volume change (default 1 3 6, where one click is 0.05, about 2 dB at the DAC);
 `--music` names the stimuli to play an announcement over. A full run takes about
 5 minutes and plays at max volume for about 20 s. Keep the room quiet: ERLE is
@@ -89,13 +79,6 @@ writes `compare.png` (ERLE for both settings, one panel per case) and
 `compare.md` (the span table, off / on). Cold start varies from 1.3 s to 7 s
 between reboots, so compare it over repeats (`--cases cold`) rather than over
 one pair.
-
-`--cases warmstart --reps N` measures the warm start. Each round:
-1. erases the saved filter and reboots, then records `cold_N`, the first
-   announcement from a zero filter;
-2. plays announcements until the XMOS reports a save;
-3. reboots again and records `restored_N`, the first announcement with the filter
-   loaded from flash.
 
 For each case, `analyze.py` writes:
 - `<case>.wav`: the four signals, unpacked, for listening;

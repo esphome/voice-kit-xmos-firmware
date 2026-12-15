@@ -17,6 +17,12 @@ Under `runs/2026-12-14/`, 8 rounds of 5 announcements per build:
   person's "stop" through 0.2 s after the device's own, which our veto ignores. That is
   the design to take forward. Our `playback_wake_word` component was an experiment.
 
+The 1.3.106 build tested here also had an AEC warm start: it saved the converged filter
+to flash and loaded it at boot, and the runs used `--warm-setup` to erase and relearn it
+first. The warm start has since been dropped, so the firmware is now 1.3.104 (reference
+gain only) and those options are gone from `run.py`. It made no difference to the cold
+case here: 2/8 false stops with it, 2/8 on stock 1.3.1.
+
 The ESPHome configs and components named below are local, uncommitted files in a
 home-assistant-voice-pe checkout, as with `test/aec_measure`.
 
@@ -26,8 +32,8 @@ home-assistant-voice-pe checkout, as with `test/aec_measure`.
   top of `vpe-stop-veto.local.yaml`, which is `vpe-stop-stock.local.yaml` (the committed
   `home-assistant-voice.yaml`) plus the stop-word veto. That is the stock pipeline: stage
   AGC on channel 0, NS on channel 1, wake words on channel 1. The test config adds:
-  - the local `voice_kit`, which follows the DAC volume and reports the AEC warm start
-    on XMOS 1.3.104 and later, and skips both on older firmware;
+  - the local `voice_kit`, which follows the DAC volume on XMOS 1.3.104 and later, and
+    skips it on older firmware;
   - a plaintext API, and two buttons. "Start wake words" does what the voice
     assistant's `on_client_connected` does. "Arm stop word" runs the stock
     `activate_stop_word_once`, the script a TTS reply runs: it enables the stop model
@@ -117,11 +123,8 @@ For each firmware:
    ```bash
    PYTHONPATH=<aioesphomeapi copy without .so files> ~/.pyenv/versions/esphome/bin/python \
        run.py --host <vpe ip> --firmware <label> --stimuli stimuli-cloud \
-       --out runs/<date>/<label> [--warm-setup] [--veto on|off]
+       --out runs/<date>/<label> [--veto on|off]
    ```
-
-   `--warm-setup` (1.3.106 and later) first erases the saved filter, reboots, and plays
-   until the XMOS saves a new one, so the cold cases load a filter learnt in this session.
 
 Then summarise:
 

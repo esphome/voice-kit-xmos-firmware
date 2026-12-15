@@ -9,18 +9,14 @@ device's own "stop" through the echo canceller, the stock on_wake_word_detected 
 the announcement. The device log says which word fired and when.
 
 Each round runs these cases, each one test announcement:
-- cold: the first announcement after a reboot. Stock firmware starts the echo
-  canceller from zero; 1.3.106 loads the filter it saved.
+- cold: the first announcement after a reboot, with the echo canceller starting from
+  zero.
 - steady: after a conditioning announcement at the same volume.
 - up: right after the volume goes up (--up-clicks, 0.05 each, about 2 dB) while idle.
 - down: right after it comes back down, the canceller having adapted to the louder level.
 - max: at max volume (1.0), after a conditioning announcement there.
 
 Conditioning announcements say no "stop" and are played unarmed.
-
---warm-setup (XMOS 1.3.106+) first erases the saved filter, reboots, and plays
-conditioning announcements until the XMOS saves a new one, so the cold cases load a
-filter learnt in this session.
 
 Writes <out>/trials.jsonl (one line per test announcement), <out>/device.log (every
 device log line, stamped with seconds since the start), and <out>/meta.json.
@@ -42,11 +38,9 @@ from pathlib import Path
 
 from aioesphomeapi import (
     APIClient,
-    BinarySensorState,
     LogLevel,
     MediaPlayerEntityState,
     MediaPlayerState,
-    SensorState,
 )
 
 HERE = Path(__file__).parent
@@ -113,8 +107,6 @@ class Device:
         self.vetoes: list[dict] = []  # the model fired but micro_wake_word's VAD vetoed it
         self.playback_said: list[dict] = []  # the playback listener heard the word in the announcement
         self.ignored: list[dict] = []  # a detection the stop-word veto ignored
-        self.filter_saves = 0
-        self.filter_loaded: bool | None = None
         self.t_origin = time.monotonic()
         self.log = log_path.open("a", buffering=1)
 
@@ -139,9 +131,6 @@ class Device:
             ("ButtonInfo", "restart"): "restart",
             ("ButtonInfo", "start_wake_words"): "start_wake_words",
             ("ButtonInfo", "arm_stop_word"): "arm_stop_word",
-            ("ButtonInfo", "forget_aec_filter"): "forget_aec_filter",
-            ("SensorInfo", "aec_filter_saves"): "aec_filter_saves",
-            ("BinarySensorInfo", "aec_filter_loaded"): "aec_filter_loaded",
             ("SwitchInfo", "stop_word_veto"): "stop_word_veto",
         }
         for e in entities:
@@ -152,8 +141,6 @@ class Device:
         missing = {"media_player", "restart", "start_wake_words", "arm_stop_word"} - set(self.keys)
         if missing:
             raise RuntimeError(f"The device lacks {sorted(missing)}: is it running vpe-stop-test.local.yaml?")
-        self.filter_saves = 0
-        self.filter_loaded = None
         self.client.subscribe_states(self._on_state)
         self.client.subscribe_logs(self._on_log, log_level=LogLevel.LOG_LEVEL_DEBUG)
         if self.veto is not None:
@@ -169,12 +156,6 @@ class Device:
         if isinstance(state, MediaPlayerEntityState) and state.key == self.keys["media_player"]:
             self.state = state.state
             self.state_changed.set()
-        elif isinstance(state, SensorState) and state.key == self.keys.get("aec_filter_saves") \
-                and not state.missing_state:
-            self.filter_saves = int(state.state)
-        elif isinstance(state, BinarySensorState) and state.key == self.keys.get("aec_filter_loaded") \
-                and not state.missing_state:
-            self.filter_loaded = bool(state.state)
 
     def _on_log(self, msg) -> None:
         line = msg.message.decode(errors="replace") if isinstance(msg.message, bytes) else str(msg.message)
@@ -283,21 +264,6 @@ class Device:
         await self.connect()
         self.note("reconnected")
 
-    async def wait_filter_saves(self, n: int, timeout: float) -> bool:
-        deadline = time.monotonic() + timeout
-        while self.filter_saves < n:
-            if time.monotonic() > deadline:
-                return False
-            await asyncio.sleep(0.5)
-        return True
-
-    async def filter_loaded_after_boot(self, timeout: float = 15.0) -> bool | None:
-        """voice_kit polls the status every 5 s; 'not loaded' is only trusted after that."""
-        deadline = time.monotonic() + timeout
-        while self.filter_loaded is not True and time.monotonic() < deadline:
-            await asyncio.sleep(0.5)
-        return self.filter_loaded
-
 
 async def run(args) -> None:
     stimuli = json.loads((args.stimuli / "stimuli.json").read_text())
@@ -316,13 +282,12 @@ async def run(args) -> None:
     base = args.base_volume
     up = round(min(1.0, base + 0.05 * args.up_clicks), 2)
 
-    async def boot() -> bool | None:
+    async def boot() -> None:
         await dev.restart()
-        await asyncio.sleep(5)  # the XMOS boots, loads any saved filter, and gets its stages
+        await asyncio.sleep(5)  # the XMOS boots and gets its stages
         await dev.start_wake_words()
         await dev.volume(base)
         await asyncio.sleep(2)
-        return await dev.filter_loaded_after_boot() if "aec_filter_loaded" in dev.keys and args.warm_setup else None
 
     def record(case: str, rnd: int, volume: float, result: dict, **extra) -> None:
         trials.write(json.dumps({"firmware": args.firmware, "veto": args.veto, "case": case, "round": rnd,
@@ -331,27 +296,13 @@ async def run(args) -> None:
 
     try:
         await dev.connect()
-        if args.warm_setup:
-            print("warm setup: erase the saved filter, reboot, and play until the XMOS saves one")
-            dev.press("forget_aec_filter")
-            dev.note("forget AEC filter")
-            await asyncio.sleep(3)
-            await boot()
-            for _ in range(6):
-                if await dev.wait_filter_saves(1, 3):
-                    break
-                await dev.announce("cond_a", arm=False)
-            if not await dev.wait_filter_saves(1, 10):
-                raise RuntimeError("The XMOS never saved its AEC filter")
-            dev.note(f"filter saved ({dev.filter_saves} this boot)")
-        else:
-            await dev.start_wake_words()
+        await dev.start_wake_words()
 
         for rnd in range(1, args.rounds + 1):
             print(f"--- round {rnd} ---")
             if "cold" in args.cases:
-                loaded = await boot()
-                record("cold", rnd, base, await dev.announce(next(clips), arm=True), filter_loaded=loaded)
+                await boot()
+                record("cold", rnd, base, await dev.announce(next(clips), arm=True))
             else:
                 await dev.volume(base)
             await dev.announce("cond_a", arm=False)
@@ -396,8 +347,6 @@ def main() -> None:
     parser.add_argument("--cases", nargs="+", default=CASES, choices=CASES)
     parser.add_argument("--base-volume", type=float, default=0.5)
     parser.add_argument("--up-clicks", type=int, default=6, help="Dial clicks for the up and down cases")
-    parser.add_argument("--warm-setup", action="store_true",
-                        help="XMOS 1.3.106+: erase the saved filter and let it learn a new one first")
     parser.add_argument("--http-port", type=int, default=8767)
     parser.add_argument("--veto", choices=["on", "off"],
                         help="Set the device's 'Stop word veto' switch (the playback_wake_word build)")

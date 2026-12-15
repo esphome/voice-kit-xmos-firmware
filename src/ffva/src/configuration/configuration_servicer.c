@@ -106,20 +106,6 @@ control_ret_t configuration_servicer_read_cmd(control_resource_info_t *res_info,
             memcpy(&payload[1], &aec_ref_gain, sizeof(aec_ref_gain));
         }
         break;
-        case CONFIGURATION_SERVICER_RESID_AEC_WARM_START:
-        {
-            if (payload_len >= 1 + 8)
-            {
-                payload[0] = 0;
-                audio_pipeline_aec_warm_start_status(&payload[1]);
-            }
-            else
-            {
-                ret = CONTROL_DATA_LENGTH_ERROR;
-                payload[0] = ret;
-            }
-        }
-        break;
         default:
         {
             // rtos_printf("CONFIGURATION_SERVICER UNHANDLED COMMAND!!!\n");
@@ -173,18 +159,6 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
                 {
                     ret = CONTROL_DATA_LENGTH_ERROR;
                 }
-            }
-        }
-        break;
-        case CONFIGURATION_SERVICER_RESID_AEC_WARM_START:
-        {
-            if (payload_len == 8 && payload[0] == 0)
-            {
-                audio_pipeline_aec_warm_start_forget();
-            }
-            else
-            {
-                ret = CONTROL_DATA_LENGTH_ERROR;
             }
         }
         break;

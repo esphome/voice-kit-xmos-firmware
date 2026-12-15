@@ -1,0 +1,1103 @@
+    0.045 ## start wake words
+    0.101 [W][micro_wake_word:535]: Wake word detection is already running
+    1.047 ## restart
+    1.142 [I][restart:011]: Restarting device
+    1.244 [I][app:300]: Rebooting safely
+    1.246 [D][debug:058]: Storing reboot source: api
+    1.249 [D][preferences:255]: Writing 3 items: 2 cached, 1 written, 0 failed
+    1.303 [D][esp-idf:000]: D (169895) sendspin.ws_server: Stopping server
+   10.530 ## reconnected
+   10.597 [D][api:328]: Accept 192.168.68.104
+   10.597 [D][api.connection:2854]: Home Assistant 2026.12.0b3 (192.168.68.104): connected
+   10.618 [D][voice_assistant:740]: Wake word audio not requested
+   10.619 [D][micro_wake_word:539]: Starting wake word detection
+   10.623 [D][micro_wake_word:557]: State changed from STOPPED to STARTING
+   10.638 [D][micro_wake_word:442]: Inference task has started, attempting to allocate memory for buffers
+   10.639 [D][micro_wake_word:447]: Inference task is running
+   10.639 [D][micro_wake_word:557]: State changed from STARTING to DETECTING_WAKE_WORD
+   10.644 [D][ring_buffer:041][mww]: Created ring buffer with size 3840
+   10.698 [D][micro_wake_word:060][mww]: Probed tensor arena size: 34544 bytes
+   10.700 [D][micro_wake_word:060][mww]: Probed tensor arena size: 16656 bytes
+   11.250 [D][esp-idf:000][httpd]: D (18602) sendspin.ws_server: New client connection on socket 58
+   11.252 [D][esp-idf:000][httpd]: D (18604) sendspin.ws_server: WebSocket upgrade complete on socket 58, delivering connection
+   11.257 [D][esp-idf:000][SsProto]: D (18604) sendspin.conn_mgr: Admitting new connection into the nursery
+   11.260 [D][esp-idf:000][SsProto]: D (18612) sendspin.noise_handshake: server/init received: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+   11.296 [D][esp-idf:000][SsProto]: D (18649) sendspin.noise_handshake: handshake: psk_id='IfugdikZmOK220z6KPj9JVQ8TbmvG_w357CxW3VdmZo' psk_category='lt'
+   11.331 [D][esp-idf:000][SsProto]: I (18683) sendspin.noise_handshake: Noise handshake complete: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms psk_category=0
+   11.335 [D][esp-idf:000][SsProto]: I (18684) sendspin.connection: Noise transport active (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms, psk_category=0)
+   11.338 [D][esp-idf:000][SsProto]: D (18691) sendspin.client: Connected to server 'Music Assistant (d5369777-music-assistant-beta)' (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms)
+   11.343 [D][esp-idf:000][SsProto]: D (18695) sendspin.client: server/activate received (activities_count=0)
+   11.345 [D][esp-idf:000][SsProto]: I (18696) sendspin.conn_mgr: Connection admitted: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+   11.347 [D][esp-idf:000]: D (18699) sendspin.client: Group update - state: stopped, id: 0_9JF1G4-9UbtIFLC2wOq7cAh6LpIOroi5f3dIF-CNI, name: Home Assistant Voice 0afaa1
+   15.531 ## start wake words
+   15.586 [W][micro_wake_word:535]: Wake word detection is already running
+   16.534 ## volume 0.50
+   18.581 [D][esp-idf:000][md_reader]: D (25932) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   18.586 [D][esp-idf:000][md_reader]: I (25932) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+   18.629 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   18.658 [D][ring_buffer:041]: Created ring buffer with size 9600
+   18.676 [D][speaker_mixer:369]: Starting
+   18.729 [D][debug:069]: Free Heap Size: 74820 bytes
+   18.729 [W][component:290]: debug set Warning flag: unspecified
+   18.729 [D][i2s_audio.speaker:095]: Starting
+   18.729 [D][ring_buffer:041][speaker_task]: Created ring buffer with size 38400
+   19.638 [D][micro_wake_word:060][mww]: Probed tensor arena size: 18256 bytes
+   19.728 [W][component:325]: debug cleared Warning flag
+   25.989 [D][esp-idf:000][md_reader]: D (33340) micro_decoder.audio_reader: HTTP read complete
+   25.991 [D][esp-idf:000][md_reader]: D (33342) micro_decoder.decoder_source: Reader finished
+   35.657 [D][esp-idf:000][md_decoder]: D (43009) micro_decoder.decoder_source: Decode finished
+   35.658 [D][speaker_source_media_player:304]: State changed to IDLE
+   36.173 [D][speaker_mixer:387]: Stopped
+   36.393 [D][esp-idf:000][md_reader]: D (43745) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   36.399 [D][esp-idf:000][md_reader]: I (43745) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+   36.414 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   36.422 [D][ring_buffer:041]: Created ring buffer with size 9600
+   36.435 [D][speaker_mixer:369]: Starting
+   40.069 [D][esp-idf:000][md_reader]: D (47421) micro_decoder.audio_reader: HTTP read complete
+   40.071 [D][esp-idf:000][md_reader]: D (47423) micro_decoder.decoder_source: Reader finished
+   48.687 [D][esp-idf:000][md_decoder]: D (56039) micro_decoder.decoder_source: Decode finished
+   48.689 [D][speaker_source_media_player:304]: State changed to IDLE
+   49.250 [D][speaker_mixer:387]: Stopped
+   49.329 [D][esp-idf:000][md_reader]: D (56679) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   49.339 [D][esp-idf:000][md_reader]: I (56680) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+   49.339 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   49.339 [D][ring_buffer:041]: Created ring buffer with size 9600
+   49.360 [D][speaker_mixer:369]: Starting
+   56.550 [D][esp-idf:000][md_reader]: D (63902) micro_decoder.audio_reader: HTTP read complete
+   56.552 [D][esp-idf:000][md_reader]: D (63903) micro_decoder.decoder_source: Reader finished
+   62.524 [I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+   63.916 [D][preferences:255]: Writing 5 items: 4 cached, 1 written, 0 failed
+   66.017 [D][esp-idf:000][md_decoder]: D (73368) micro_decoder.decoder_source: Decode finished
+   66.019 [D][speaker_source_media_player:304]: State changed to IDLE
+   66.532 [D][speaker_mixer:387]: Stopped
+   66.632 ## volume 0.80
+   68.765 [D][esp-idf:000][md_reader]: D (76113) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   68.769 [D][esp-idf:000][md_reader]: I (76113) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+   68.775 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   68.834 [D][ring_buffer:041]: Created ring buffer with size 9600
+   68.843 [D][speaker_mixer:369]: Starting
+   72.449 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.60 and max probability is 0.97
+   72.530 [W][component:446]: speaker_source.media_player took a long time for an operation (81 ms), max is 50 ms
+   72.532 [D][speaker_source_media_player:304]: State changed to IDLE
+   73.111 [D][speaker_mixer:387]: Stopped
+   73.178 [D][esp-idf:000][md_reader]: D (80527) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   73.205 [D][esp-idf:000][md_reader]: I (80528) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+   73.205 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   73.214 [D][ring_buffer:041]: Created ring buffer with size 9600
+   73.263 [D][speaker_mixer:369]: Starting
+   75.159 [D][esp-idf:000][md_reader]: D (82510) micro_decoder.audio_reader: HTTP read complete
+   75.163 [D][esp-idf:000][md_reader]: D (82512) micro_decoder.decoder_source: Reader finished
+   83.977 [D][esp-idf:000][md_decoder]: D (91328) micro_decoder.decoder_source: Decode finished
+   83.985 [D][speaker_source_media_player:304]: State changed to IDLE
+   84.540 [D][speaker_mixer:387]: Stopped
+   84.594 ## volume 0.50
+   86.667 [D][esp-idf:000][md_reader]: D (94015) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   86.681 [D][esp-idf:000][md_reader]: I (94018) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+   86.710 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   86.726 [D][ring_buffer:041]: Created ring buffer with size 9600
+   86.749 [D][speaker_mixer:369]: Starting
+   89.924 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.55 and max probability is 0.76
+   89.980 [D][speaker_source_media_player:304]: State changed to IDLE
+   90.541 [D][speaker_mixer:387]: Stopped
+   90.667 [D][esp-idf:000][md_reader]: D (98018) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   90.674 [D][esp-idf:000][md_reader]: I (98019) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+   90.680 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   90.689 [D][ring_buffer:041]: Created ring buffer with size 9600
+   90.699 [D][speaker_mixer:369]: Starting
+   94.341 [D][esp-idf:000][md_reader]: D (101691) micro_decoder.audio_reader: HTTP read complete
+   94.342 [D][esp-idf:000][md_reader]: D (101692) micro_decoder.decoder_source: Reader finished
+  102.957 [D][esp-idf:000][md_decoder]: D (110308) micro_decoder.decoder_source: Decode finished
+  102.960 [D][speaker_source_media_player:304]: State changed to IDLE
+  103.522 [D][speaker_mixer:387]: Stopped
+  103.572 ## volume 1.00
+  104.700 [D][esp-idf:000][md_reader]: D (112049) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  104.706 [D][esp-idf:000][md_reader]: I (112049) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  104.722 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  104.771 [D][ring_buffer:041]: Created ring buffer with size 9600
+  104.794 [D][speaker_mixer:369]: Starting
+  106.722 [D][esp-idf:000][md_reader]: D (114071) micro_decoder.audio_reader: HTTP read complete
+  106.725 [D][esp-idf:000][md_reader]: D (114072) micro_decoder.decoder_source: Reader finished
+  115.537 [D][esp-idf:000][md_decoder]: D (122887) micro_decoder.decoder_source: Decode finished
+  115.543 [D][speaker_source_media_player:304]: State changed to IDLE
+  116.100 [D][speaker_mixer:387]: Stopped
+  116.249 [D][esp-idf:000][md_reader]: D (123599) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  116.256 [D][esp-idf:000][md_reader]: I (123600) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  116.256 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  116.262 [D][ring_buffer:041]: Created ring buffer with size 9600
+  116.278 [D][speaker_mixer:369]: Starting
+  120.480 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.58 and max probability is 0.74
+  120.569 [D][speaker_source_media_player:304]: State changed to IDLE
+  121.131 [D][speaker_mixer:387]: Stopped
+  121.183 ## volume 0.50
+  122.310 [D][esp-idf:000][md_reader]: D (129659) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  122.316 [D][esp-idf:000][md_reader]: I (129660) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  122.330 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  122.344 [D][ring_buffer:041]: Created ring buffer with size 9600
+  122.358 [D][speaker_mixer:369]: Starting
+  126.098 [D][esp-idf:000][md_reader]: D (133448) micro_decoder.audio_reader: HTTP read complete
+  126.100 [D][esp-idf:000][md_reader]: D (133450) micro_decoder.decoder_source: Reader finished
+  134.617 [D][esp-idf:000][md_decoder]: D (141967) micro_decoder.decoder_source: Decode finished
+  134.619 [D][speaker_source_media_player:304]: State changed to IDLE
+  135.182 [D][speaker_mixer:387]: Stopped
+  135.232 ## restart
+  135.241 [I][restart:011]: Restarting device
+  135.338 [I][app:300]: Rebooting safely
+  135.340 [D][debug:058]: Storing reboot source: api
+  135.395 [D][esp-idf:000]: D (142743) sendspin.ws_server: Stopping server
+  145.668 ## reconnected
+  145.845 [D][esp-idf:000][httpd]: D (19617) sendspin.ws_server: New client connection on socket 58
+  145.847 [D][esp-idf:000][httpd]: D (19619) sendspin.ws_server: WebSocket upgrade complete on socket 58, delivering connection
+  145.849 [D][esp-idf:000][SsProto]: D (19619) sendspin.conn_mgr: Admitting new connection into the nursery
+  145.852 [D][esp-idf:000][SsProto]: D (19626) sendspin.noise_handshake: server/init received: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  145.886 [D][esp-idf:000][SsProto]: D (19661) sendspin.noise_handshake: handshake: psk_id='IfugdikZmOK220z6KPj9JVQ8TbmvG_w357CxW3VdmZo' psk_category='lt'
+  145.920 [D][esp-idf:000][SsProto]: I (19694) sendspin.noise_handshake: Noise handshake complete: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms psk_category=0
+  145.923 [D][esp-idf:000][SsProto]: I (19695) sendspin.connection: Noise transport active (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms, psk_category=0)
+  145.927 [D][esp-idf:000][SsProto]: D (19701) sendspin.client: Connected to server 'Music Assistant (d5369777-music-assistant-beta)' (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms)
+  145.952 [D][esp-idf:000][SsProto]: D (19725) sendspin.client: server/activate received (activities_count=0)
+  145.954 [D][esp-idf:000][SsProto]: I (19726) sendspin.conn_mgr: Connection admitted: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  145.955 [D][esp-idf:000]: D (19729) sendspin.client: Group update - state: stopped, id: VlQbgJUcg_VeZC9YW3Mx6mp8NGSDRl3vMIsDHNfDcHw, name: Home Assistant Voice 0afaa1
+  150.672 ## start wake words
+  150.783 [W][micro_wake_word:535]: Wake word detection is already running
+  151.674 ## volume 0.50
+  153.755 [D][esp-idf:000][md_reader]: D (27529) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  153.759 [D][esp-idf:000][md_reader]: I (27531) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  153.792 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  153.865 [D][ring_buffer:041]: Created ring buffer with size 9600
+  153.883 [D][speaker_mixer:369]: Starting
+  153.924 [D][debug:069]: Free Heap Size: 74912 bytes
+  153.924 [W][component:290]: debug set Warning flag: unspecified
+  153.924 [D][i2s_audio.speaker:095]: Starting
+  153.924 [D][ring_buffer:041][speaker_task]: Created ring buffer with size 38400
+  154.800 [D][micro_wake_word:060][mww]: Probed tensor arena size: 18272 bytes
+  154.920 [W][component:325]: debug cleared Warning flag
+  157.462 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.56 and max probability is 0.99
+  157.494 [D][speaker_source_media_player:304]: State changed to IDLE
+  158.073 [D][speaker_mixer:387]: Stopped
+  158.153 [D][esp-idf:000][md_reader]: D (31926) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  158.184 [D][esp-idf:000][md_reader]: I (31928) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  158.184 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  158.232 [D][ring_buffer:041]: Created ring buffer with size 9600
+  158.284 [D][speaker_mixer:369]: Starting
+  161.883 [D][esp-idf:000][md_reader]: D (35656) micro_decoder.audio_reader: HTTP read complete
+  161.885 [D][esp-idf:000][md_reader]: D (35657) micro_decoder.decoder_source: Reader finished
+  170.499 [D][esp-idf:000][md_decoder]: D (44273) micro_decoder.decoder_source: Decode finished
+  170.501 [D][speaker_source_media_player:304]: State changed to IDLE
+  171.063 [D][speaker_mixer:387]: Stopped
+  171.171 [D][esp-idf:000][md_reader]: D (44944) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  171.175 [D][esp-idf:000][md_reader]: I (44944) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  171.205 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  171.255 [D][ring_buffer:041]: Created ring buffer with size 9600
+  171.270 [D][speaker_mixer:369]: Starting
+  178.431 [D][esp-idf:000][md_reader]: D (52204) micro_decoder.audio_reader: HTTP read complete
+  178.433 [D][esp-idf:000][md_reader]: D (52205) micro_decoder.decoder_source: Reader finished
+  188.199 [D][esp-idf:000][md_decoder]: D (61972) micro_decoder.decoder_source: Decode finished
+  188.200 [D][speaker_source_media_player:304]: State changed to IDLE
+  188.714 [D][speaker_mixer:387]: Stopped
+  188.815 ## volume 0.80
+  190.918 [D][esp-idf:000][md_reader]: D (64690) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  190.923 [D][esp-idf:000][md_reader]: I (64692) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  190.956 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  191.034 [D][ring_buffer:041]: Created ring buffer with size 9600
+  191.052 [D][speaker_mixer:369]: Starting
+  195.210 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.52 and max probability is 0.78
+  195.244 [D][speaker_source_media_player:304]: State changed to IDLE
+  195.822 [D][speaker_mixer:387]: Stopped
+  195.883 [D][esp-idf:000][md_reader]: D (69655) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  195.906 [D][esp-idf:000][md_reader]: I (69656) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  195.906 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  195.959 [D][ring_buffer:041]: Created ring buffer with size 9600
+  196.010 [D][speaker_mixer:369]: Starting
+  196.622 [I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+  197.741 [D][preferences:255]: Writing 5 items: 3 cached, 2 written, 0 failed
+  197.993 [D][esp-idf:000][md_reader]: D (71766) micro_decoder.audio_reader: HTTP read complete
+  197.996 [D][esp-idf:000][md_reader]: D (71769) micro_decoder.decoder_source: Reader finished
+  206.709 [D][esp-idf:000][md_decoder]: D (80482) micro_decoder.decoder_source: Decode finished
+  206.726 [D][speaker_source_media_player:304]: State changed to IDLE
+  207.243 [D][speaker_mixer:387]: Stopped
+  207.341 ## volume 0.50
+  209.455 [D][esp-idf:000][md_reader]: D (83226) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  209.458 [D][esp-idf:000][md_reader]: I (83228) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  209.483 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  209.536 [D][ring_buffer:041]: Created ring buffer with size 9600
+  209.537 [D][speaker_mixer:369]: Starting
+  213.245 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.56 and max probability is 0.65
+  213.319 [W][component:446]: speaker_source.media_player took a long time for an operation (68 ms), max is 50 ms
+  213.323 [D][speaker_source_media_player:304]: State changed to IDLE
+  213.874 [D][speaker_mixer:387]: Stopped
+  214.063 [D][esp-idf:000][md_reader]: D (87835) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  214.069 [D][esp-idf:000][md_reader]: I (87837) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  214.105 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  214.130 [D][ring_buffer:041]: Created ring buffer with size 9600
+  214.148 [D][speaker_mixer:369]: Starting
+  217.981 [D][esp-idf:000][md_reader]: D (91752) micro_decoder.audio_reader: HTTP read complete
+  217.983 [D][esp-idf:000][md_reader]: D (91754) micro_decoder.decoder_source: Reader finished
+  226.399 [D][esp-idf:000][md_decoder]: D (100172) micro_decoder.decoder_source: Decode finished
+  226.401 [D][speaker_source_media_player:304]: State changed to IDLE
+  226.963 [D][speaker_mixer:387]: Stopped
+  227.014 ## volume 1.00
+  228.089 [D][esp-idf:000][md_reader]: D (101859) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  228.097 [D][esp-idf:000][md_reader]: I (101864) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  228.128 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  228.203 [D][ring_buffer:041]: Created ring buffer with size 9600
+  228.220 [D][speaker_mixer:369]: Starting
+  230.162 [D][esp-idf:000][md_reader]: D (103934) micro_decoder.audio_reader: HTTP read complete
+  230.164 [D][esp-idf:000][md_reader]: D (103935) micro_decoder.decoder_source: Reader finished
+  238.979 [D][esp-idf:000][md_decoder]: D (112752) micro_decoder.decoder_source: Decode finished
+  238.981 [D][speaker_source_media_player:304]: State changed to IDLE
+  239.545 [D][speaker_mixer:387]: Stopped
+  239.664 [D][esp-idf:000][md_reader]: D (113433) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  239.668 [D][esp-idf:000][md_reader]: I (113434) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  239.672 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  239.738 [D][ring_buffer:041]: Created ring buffer with size 9600
+  239.748 [D][speaker_mixer:369]: Starting
+  242.907 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.51 and max probability is 0.69
+  242.960 [D][speaker_source_media_player:304]: State changed to IDLE
+  243.526 [D][speaker_mixer:387]: Stopped
+  243.575 ## volume 0.50
+  244.681 [D][esp-idf:000][md_reader]: D (118453) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  244.689 [D][esp-idf:000][md_reader]: I (118457) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  244.723 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  244.800 [D][ring_buffer:041]: Created ring buffer with size 9600
+  244.816 [D][speaker_mixer:369]: Starting
+  248.554 [D][esp-idf:000][md_reader]: D (122324) micro_decoder.audio_reader: HTTP read complete
+  248.556 [D][esp-idf:000][md_reader]: D (122328) micro_decoder.decoder_source: Reader finished
+  257.075 [D][esp-idf:000][md_decoder]: D (130841) micro_decoder.decoder_source: Decode finished
+  257.078 [D][speaker_source_media_player:304]: State changed to IDLE
+  257.633 [D][speaker_mixer:387]: Stopped
+  257.655 ## restart
+  257.660 [I][restart:011]: Restarting device
+  257.761 [I][app:300]: Rebooting safely
+  257.762 [D][debug:058]: Storing reboot source: api
+  257.766 [D][preferences:255]: Writing 3 items: 2 cached, 1 written, 0 failed
+  257.819 [D][esp-idf:000]: D (131592) sendspin.ws_server: Stopping server
+  267.102 ## reconnected
+  267.124 [D][api:328]: Accept 192.168.68.104
+  267.129 [D][api.connection:2854]: Home Assistant 2026.12.0b3 (192.168.68.104): connected
+  267.197 [D][voice_assistant:740]: Wake word audio not requested
+  267.198 [D][micro_wake_word:539]: Starting wake word detection
+  267.202 [D][micro_wake_word:557]: State changed from STOPPED to STARTING
+  267.217 [D][micro_wake_word:442]: Inference task has started, attempting to allocate memory for buffers
+  267.219 [D][micro_wake_word:447]: Inference task is running
+  267.219 [D][micro_wake_word:557]: State changed from STARTING to DETECTING_WAKE_WORD
+  267.219 [D][ring_buffer:041][mww]: Created ring buffer with size 3840
+  267.261 [D][micro_wake_word:060][mww]: Probed tensor arena size: 34544 bytes
+  267.272 [D][micro_wake_word:060][mww]: Probed tensor arena size: 16672 bytes
+  268.271 [D][esp-idf:000][httpd]: D (19608) sendspin.ws_server: New client connection on socket 58
+  268.273 [D][esp-idf:000][httpd]: D (19610) sendspin.ws_server: WebSocket upgrade complete on socket 58, delivering connection
+  268.275 [D][esp-idf:000][SsProto]: D (19612) sendspin.conn_mgr: Admitting new connection into the nursery
+  268.280 [D][esp-idf:000][SsProto]: D (19617) sendspin.noise_handshake: server/init received: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  268.318 [D][esp-idf:000][SsProto]: D (19652) sendspin.noise_handshake: handshake: psk_id='IfugdikZmOK220z6KPj9JVQ8TbmvG_w357CxW3VdmZo' psk_category='lt'
+  268.350 [D][esp-idf:000][SsProto]: I (19686) sendspin.noise_handshake: Noise handshake complete: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms psk_category=0
+  268.353 [D][esp-idf:000][SsProto]: I (19687) sendspin.connection: Noise transport active (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms, psk_category=0)
+  268.359 [D][esp-idf:000][SsProto]: D (19696) sendspin.client: Connected to server 'Music Assistant (d5369777-music-assistant-beta)' (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms)
+  268.375 [D][esp-idf:000][SsProto]: D (19712) sendspin.client: server/activate received (activities_count=0)
+  268.377 [D][esp-idf:000][SsProto]: I (19713) sendspin.conn_mgr: Connection admitted: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  268.381 [D][esp-idf:000]: D (19715) sendspin.client: Group update - state: stopped, id: 5d8MslIBClP4n6071nnroaIW9-9cA2LETNk6a7ZDq84, name: Home Assistant Voice 0afaa1
+  272.103 ## start wake words
+  272.199 [W][micro_wake_word:535]: Wake word detection is already running
+  273.105 ## volume 0.50
+  275.196 [D][esp-idf:000][md_reader]: D (26531) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  275.206 [D][esp-idf:000][md_reader]: I (26532) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  275.217 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  275.313 [D][ring_buffer:041]: Created ring buffer with size 9600
+  275.316 [D][speaker_mixer:369]: Starting
+  275.351 [D][debug:069]: Free Heap Size: 74824 bytes
+  275.353 [W][component:290]: debug set Warning flag: unspecified
+  275.353 [D][i2s_audio.speaker:095]: Starting
+  275.353 [D][ring_buffer:041][speaker_task]: Created ring buffer with size 38400
+  276.233 [D][micro_wake_word:060][mww]: Probed tensor arena size: 18272 bytes
+  276.354 [W][component:325]: debug cleared Warning flag
+  282.516 [D][esp-idf:000][md_reader]: D (33852) micro_decoder.audio_reader: HTTP read complete
+  282.519 [D][esp-idf:000][md_reader]: D (33855) micro_decoder.decoder_source: Reader finished
+  291.981 [D][esp-idf:000][md_decoder]: D (43318) micro_decoder.decoder_source: Decode finished
+  291.983 [D][speaker_source_media_player:304]: State changed to IDLE
+  292.517 [D][speaker_mixer:387]: Stopped
+  292.705 [D][esp-idf:000][md_reader]: D (44040) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  292.711 [D][esp-idf:000][md_reader]: I (44040) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  292.740 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  292.817 [D][ring_buffer:041]: Created ring buffer with size 9600
+  292.836 [D][speaker_mixer:369]: Starting
+  296.478 [D][esp-idf:000][md_reader]: D (47811) micro_decoder.audio_reader: HTTP read complete
+  296.480 [D][esp-idf:000][md_reader]: D (47812) micro_decoder.decoder_source: Reader finished
+  305.091 [D][esp-idf:000][md_decoder]: D (56428) micro_decoder.decoder_source: Decode finished
+  305.093 [D][speaker_source_media_player:304]: State changed to IDLE
+  305.655 [D][speaker_mixer:387]: Stopped
+  305.740 [D][esp-idf:000][md_reader]: D (57074) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  305.742 [D][esp-idf:000][md_reader]: I (57074) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  305.742 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  305.747 [D][ring_buffer:041]: Created ring buffer with size 9600
+  305.763 [D][speaker_mixer:369]: Starting
+  312.305 [D][esp-idf:000][md_reader]: D (63640) micro_decoder.audio_reader: HTTP read complete
+  312.307 [D][esp-idf:000][md_reader]: D (63643) micro_decoder.decoder_source: Reader finished
+  319.048 [I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+  322.222 [D][esp-idf:000][md_decoder]: D (73558) micro_decoder.decoder_source: Decode finished
+  322.239 [D][speaker_source_media_player:304]: State changed to IDLE
+  322.721 [D][speaker_mixer:387]: Stopped
+  322.855 ## volume 0.80
+  322.918 [D][preferences:255]: Writing 2 items: 0 cached, 2 written, 0 failed
+  324.971 [D][esp-idf:000][md_reader]: D (76303) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  324.983 [D][esp-idf:000][md_reader]: I (76305) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  325.005 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  325.082 [D][ring_buffer:041]: Created ring buffer with size 9600
+  325.100 [D][speaker_mixer:369]: Starting
+  328.247 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.65 and max probability is 0.89
+  328.333 [W][component:446]: speaker_source.media_player took a long time for an operation (85 ms), max is 50 ms
+  328.336 [D][speaker_source_media_player:304]: State changed to IDLE
+  328.896 [D][speaker_mixer:387]: Stopped
+  329.060 [D][esp-idf:000][md_reader]: D (80393) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  329.065 [D][esp-idf:000][md_reader]: I (80395) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  329.092 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  329.170 [D][ring_buffer:041]: Created ring buffer with size 9600
+  329.174 [D][speaker_mixer:369]: Starting
+  331.105 [D][esp-idf:000][md_reader]: D (82440) micro_decoder.audio_reader: HTTP read complete
+  331.108 [D][esp-idf:000][md_reader]: D (82442) micro_decoder.decoder_source: Reader finished
+  339.922 [D][esp-idf:000][md_decoder]: D (91258) micro_decoder.decoder_source: Decode finished
+  339.924 [D][speaker_source_media_player:304]: State changed to IDLE
+  340.485 [D][speaker_mixer:387]: Stopped
+  340.539 ## volume 0.50
+  342.676 [D][esp-idf:000][md_reader]: D (94011) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  342.682 [D][esp-idf:000][md_reader]: I (94012) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  342.689 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  342.689 [D][ring_buffer:041]: Created ring buffer with size 9600
+  342.734 [D][speaker_mixer:369]: Starting
+  349.896 [D][esp-idf:000][md_reader]: D (101231) micro_decoder.audio_reader: HTTP read complete
+  349.898 [D][esp-idf:000][md_reader]: D (101232) micro_decoder.decoder_source: Reader finished
+  359.363 [D][esp-idf:000][md_decoder]: D (110697) micro_decoder.decoder_source: Decode finished
+  359.380 [D][speaker_source_media_player:304]: State changed to IDLE
+  359.882 [D][speaker_mixer:387]: Stopped
+  360.083 [D][esp-idf:000][md_reader]: D (111418) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  360.088 [D][esp-idf:000][md_reader]: I (111421) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  360.122 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  360.195 [D][ring_buffer:041]: Created ring buffer with size 9600
+  360.213 [D][speaker_mixer:369]: Starting
+  363.854 [D][esp-idf:000][md_reader]: D (115189) micro_decoder.audio_reader: HTTP read complete
+  363.855 [D][esp-idf:000][md_reader]: D (115190) micro_decoder.decoder_source: Reader finished
+  372.473 [D][esp-idf:000][md_decoder]: D (123808) micro_decoder.decoder_source: Decode finished
+  372.475 [D][speaker_source_media_player:304]: State changed to IDLE
+  373.037 [D][speaker_mixer:387]: Stopped
+  373.088 ## volume 1.00
+  374.214 [D][esp-idf:000][md_reader]: D (125548) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  374.224 [D][esp-idf:000][md_reader]: I (125549) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  374.249 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  374.328 [D][ring_buffer:041]: Created ring buffer with size 9600
+  374.345 [D][speaker_mixer:369]: Starting
+  376.285 [D][esp-idf:000][md_reader]: D (127619) micro_decoder.audio_reader: HTTP read complete
+  376.287 [D][esp-idf:000][md_reader]: D (127620) micro_decoder.decoder_source: Reader finished
+  382.917 [D][preferences:255]: Writing 1 items: 0 cached, 1 written, 0 failed
+  385.102 [D][esp-idf:000][md_decoder]: D (136437) micro_decoder.decoder_source: Decode finished
+  385.104 [D][speaker_source_media_player:304]: State changed to IDLE
+  385.665 [D][speaker_mixer:387]: Stopped
+  385.773 [D][esp-idf:000][md_reader]: D (137106) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  385.780 [D][esp-idf:000][md_reader]: I (137106) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  385.787 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  385.835 [D][ring_buffer:041]: Created ring buffer with size 9600
+  385.841 [D][speaker_mixer:369]: Starting
+  389.459 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.55 and max probability is 0.87
+  389.514 [D][speaker_source_media_player:304]: State changed to IDLE
+  390.095 [D][speaker_mixer:387]: Stopped
+  390.129 ## volume 0.50
+  391.216 [D][esp-idf:000][md_reader]: D (142547) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  391.222 [D][esp-idf:000][md_reader]: I (142548) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  391.222 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  391.271 [D][ring_buffer:041]: Created ring buffer with size 9600
+  391.274 [D][speaker_mixer:369]: Starting
+  395.004 [D][esp-idf:000][md_reader]: D (146338) micro_decoder.audio_reader: HTTP read complete
+  395.010 [D][esp-idf:000][md_reader]: D (146339) micro_decoder.decoder_source: Reader finished
+  403.522 [D][esp-idf:000][md_decoder]: D (154856) micro_decoder.decoder_source: Decode finished
+  403.539 [D][speaker_source_media_player:304]: State changed to IDLE
+  404.087 [D][speaker_mixer:387]: Stopped
+  404.154 ## restart
+  404.196 [I][restart:011]: Restarting device
+  404.297 [I][app:300]: Rebooting safely
+  404.299 [D][debug:058]: Storing reboot source: api
+  404.302 [D][preferences:255]: Writing 3 items: 2 cached, 1 written, 0 failed
+  404.356 [D][esp-idf:000]: D (155689) sendspin.ws_server: Stopping server
+  414.621 ## reconnected
+  414.698 [D][api:328]: Accept 192.168.68.104
+  414.698 [D][api.connection:2854]: Home Assistant 2026.12.0b3 (192.168.68.104): connected
+  414.699 [D][voice_assistant:740]: Wake word audio not requested
+  414.699 [D][micro_wake_word:539]: Starting wake word detection
+  414.706 [D][micro_wake_word:557]: State changed from STOPPED to STARTING
+  414.721 [D][micro_wake_word:442]: Inference task has started, attempting to allocate memory for buffers
+  414.722 [D][micro_wake_word:447]: Inference task is running
+  414.722 [D][micro_wake_word:557]: State changed from STARTING to DETECTING_WAKE_WORD
+  414.726 [D][ring_buffer:041][mww]: Created ring buffer with size 3840
+  414.765 [D][micro_wake_word:060][mww]: Probed tensor arena size: 34544 bytes
+  414.777 [D][micro_wake_word:060][mww]: Probed tensor arena size: 16656 bytes
+  414.903 [D][esp-idf:000][httpd]: D (19811) sendspin.ws_server: New client connection on socket 58
+  414.906 [D][esp-idf:000][httpd]: D (19814) sendspin.ws_server: WebSocket upgrade complete on socket 58, delivering connection
+  414.910 [D][esp-idf:000][SsProto]: D (19815) sendspin.conn_mgr: Admitting new connection into the nursery
+  414.912 [D][esp-idf:000][SsProto]: D (19821) sendspin.noise_handshake: server/init received: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  414.947 [D][esp-idf:000][SsProto]: D (19855) sendspin.noise_handshake: handshake: psk_id='IfugdikZmOK220z6KPj9JVQ8TbmvG_w357CxW3VdmZo' psk_category='lt'
+  414.982 [D][esp-idf:000][SsProto]: I (19890) sendspin.noise_handshake: Noise handshake complete: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms psk_category=0
+  414.987 [D][esp-idf:000][SsProto]: I (19891) sendspin.connection: Noise transport active (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms, psk_category=0)
+  414.991 [D][esp-idf:000][SsProto]: D (19897) sendspin.client: Connected to server 'Music Assistant (d5369777-music-assistant-beta)' (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms)
+  415.007 [D][esp-idf:000][SsProto]: D (19916) sendspin.client: server/activate received (activities_count=0)
+  415.511 [D][esp-idf:000][SsProto]: I (19916) sendspin.conn_mgr: Connection admitted: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  415.511 [D][esp-idf:000]: D (19919) sendspin.client: Group update - state: stopped, id: FKfvpEfAUVfH9re7iFqDF-t1vDQwCjwHZgLZecQtsJE, name: Home Assistant Voice 0afaa1
+  419.623 ## start wake words
+  419.659 [W][micro_wake_word:535]: Wake word detection is already running
+  420.624 ## volume 0.50
+  422.639 [D][esp-idf:000][md_reader]: D (27546) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  422.693 [D][esp-idf:000][md_reader]: I (27547) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  422.693 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  422.695 [D][ring_buffer:041]: Created ring buffer with size 9600
+  422.714 [D][speaker_mixer:369]: Starting
+  422.765 [D][debug:069]: Free Heap Size: 74912 bytes
+  422.765 [W][component:290]: debug set Warning flag: unspecified
+  422.765 [D][i2s_audio.speaker:095]: Starting
+  422.765 [D][ring_buffer:041][speaker_task]: Created ring buffer with size 38400
+  423.680 [D][micro_wake_word:060][mww]: Probed tensor arena size: 18272 bytes
+  423.764 [W][component:325]: debug cleared Warning flag
+  430.424 [D][esp-idf:000][md_reader]: D (35332) micro_decoder.audio_reader: HTTP read complete
+  430.427 [D][esp-idf:000][md_reader]: D (35333) micro_decoder.decoder_source: Reader finished
+  439.693 [D][esp-idf:000][md_decoder]: D (44601) micro_decoder.decoder_source: Decode finished
+  439.695 [D][speaker_source_media_player:304]: State changed to IDLE
+  440.224 [D][speaker_mixer:387]: Stopped
+  440.374 [D][esp-idf:000][md_reader]: D (45282) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  440.378 [D][esp-idf:000][md_reader]: I (45284) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  440.410 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  440.491 [D][ring_buffer:041]: Created ring buffer with size 9600
+  440.509 [D][speaker_mixer:369]: Starting
+  444.247 [D][esp-idf:000][md_reader]: D (49155) micro_decoder.audio_reader: HTTP read complete
+  444.250 [D][esp-idf:000][md_reader]: D (49157) micro_decoder.decoder_source: Reader finished
+  452.763 [D][esp-idf:000][md_decoder]: D (57671) micro_decoder.decoder_source: Decode finished
+  452.768 [D][speaker_source_media_player:304]: State changed to IDLE
+  453.326 [D][speaker_mixer:387]: Stopped
+  453.457 [D][esp-idf:000][md_reader]: D (58364) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  453.460 [D][esp-idf:000][md_reader]: I (58364) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  453.506 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  453.579 [D][ring_buffer:041]: Created ring buffer with size 9600
+  453.603 [D][speaker_mixer:369]: Starting
+  460.785 [D][esp-idf:000][md_reader]: D (65692) micro_decoder.audio_reader: HTTP read complete
+  460.788 [D][esp-idf:000][md_reader]: D (65693) micro_decoder.decoder_source: Reader finished
+  465.574 [I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+  468.039 [D][preferences:255]: Writing 5 items: 4 cached, 1 written, 0 failed
+  470.252 [D][esp-idf:000][md_decoder]: D (75160) micro_decoder.decoder_source: Decode finished
+  470.254 [D][speaker_source_media_player:304]: State changed to IDLE
+  470.767 [D][speaker_mixer:387]: Stopped
+  470.867 ## volume 0.80
+  472.938 [D][esp-idf:000][md_reader]: D (77843) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  472.942 [D][esp-idf:000][md_reader]: I (77843) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  472.954 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  473.026 [D][ring_buffer:041]: Created ring buffer with size 9600
+  473.026 [D][speaker_mixer:369]: Starting
+  476.659 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.65 and max probability is 0.95
+  476.715 [W][component:446]: speaker_source.media_player took a long time for an operation (54 ms), max is 50 ms
+  476.718 [D][speaker_source_media_player:304]: State changed to IDLE
+  477.278 [D][speaker_mixer:387]: Stopped
+  477.435 [D][esp-idf:000][md_reader]: D (82342) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  477.442 [D][esp-idf:000][md_reader]: I (82343) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  477.442 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  477.497 [D][ring_buffer:041]: Created ring buffer with size 9600
+  477.547 [D][speaker_mixer:369]: Starting
+  479.425 [D][esp-idf:000][md_reader]: D (84333) micro_decoder.audio_reader: HTTP read complete
+  479.429 [D][esp-idf:000][md_reader]: D (84335) micro_decoder.decoder_source: Reader finished
+  488.243 [D][esp-idf:000][md_decoder]: D (93150) micro_decoder.decoder_source: Decode finished
+  488.264 [D][speaker_source_media_player:304]: State changed to IDLE
+  488.807 [D][speaker_mixer:387]: Stopped
+  488.875 ## volume 0.50
+  490.958 [D][esp-idf:000][md_reader]: D (95863) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  490.966 [D][esp-idf:000][md_reader]: I (95864) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  491.002 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  491.074 [D][ring_buffer:041]: Created ring buffer with size 9600
+  491.078 [D][speaker_mixer:369]: Starting
+  494.203 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.54 and max probability is 0.89
+  494.207 [D][speaker_source_media_player:304]: State changed to IDLE
+  494.787 [D][speaker_mixer:387]: Stopped
+  494.847 [D][esp-idf:000][md_reader]: D (99754) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  494.859 [D][esp-idf:000][md_reader]: I (99755) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  494.859 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  494.912 [D][ring_buffer:041]: Created ring buffer with size 9600
+  494.955 [D][speaker_mixer:369]: Starting
+  498.644 [D][esp-idf:000][md_reader]: D (103551) micro_decoder.audio_reader: HTTP read complete
+  498.646 [D][esp-idf:000][md_reader]: D (103552) micro_decoder.decoder_source: Reader finished
+  507.164 [D][esp-idf:000][md_decoder]: D (112070) micro_decoder.decoder_source: Decode finished
+  507.165 [D][speaker_source_media_player:304]: State changed to IDLE
+  507.726 [D][speaker_mixer:387]: Stopped
+  507.780 ## volume 1.00
+  508.873 [D][esp-idf:000][md_reader]: D (113779) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  508.880 [D][esp-idf:000][md_reader]: I (113782) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  508.908 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  508.941 [D][ring_buffer:041]: Created ring buffer with size 9600
+  508.959 [D][speaker_mixer:369]: Starting
+  511.102 [D][esp-idf:000][md_reader]: D (116000) micro_decoder.audio_reader: HTTP read complete
+  511.106 [D][esp-idf:000][md_reader]: D (116002) micro_decoder.decoder_source: Reader finished
+  519.714 [D][esp-idf:000][md_decoder]: D (124620) micro_decoder.decoder_source: Decode finished
+  519.731 [D][speaker_source_media_player:304]: State changed to IDLE
+  520.277 [D][speaker_mixer:387]: Stopped
+  520.444 [D][esp-idf:000][md_reader]: D (125351) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  520.454 [D][esp-idf:000][md_reader]: I (125351) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  520.455 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  520.466 [D][ring_buffer:041]: Created ring buffer with size 9600
+  520.490 [D][speaker_mixer:369]: Starting
+  524.680 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.61 and max probability is 0.76
+  524.764 [W][component:446]: speaker_source.media_player took a long time for an operation (83 ms), max is 60 ms
+  524.766 [D][speaker_source_media_player:304]: State changed to IDLE
+  525.327 [D][speaker_mixer:387]: Stopped
+  525.381 ## volume 0.50
+  526.412 [D][esp-idf:000][md_reader]: D (131316) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  526.422 [D][esp-idf:000][md_reader]: I (131316) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  526.422 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  526.422 [D][ring_buffer:041]: Created ring buffer with size 9600
+  526.443 [D][speaker_mixer:369]: Starting
+  530.075 [D][esp-idf:000][md_reader]: D (134981) micro_decoder.audio_reader: HTTP read complete
+  530.080 [D][esp-idf:000][md_reader]: D (134983) micro_decoder.decoder_source: Reader finished
+  538.692 [D][esp-idf:000][md_decoder]: D (143599) micro_decoder.decoder_source: Decode finished
+  538.694 [D][speaker_source_media_player:304]: State changed to IDLE
+  539.261 [D][speaker_mixer:387]: Stopped
+  539.308 ## restart
+  539.310 [I][restart:011]: Restarting device
+  539.411 [I][app:300]: Rebooting safely
+  539.412 [D][debug:058]: Storing reboot source: api
+  539.468 [D][esp-idf:000]: D (144371) sendspin.ws_server: Stopping server
+  549.763 ## reconnected
+  549.820 [D][voice_assistant:740]: Wake word audio not requested
+  549.822 [D][micro_wake_word:539]: Starting wake word detection
+  549.824 [D][micro_wake_word:557]: State changed from STOPPED to STARTING
+  549.839 [D][micro_wake_word:442]: Inference task has started, attempting to allocate memory for buffers
+  549.848 [D][micro_wake_word:447]: Inference task is running
+  549.848 [D][micro_wake_word:557]: State changed from STARTING to DETECTING_WAKE_WORD
+  549.848 [D][ring_buffer:041][mww]: Created ring buffer with size 3840
+  549.882 [D][micro_wake_word:060][mww]: Probed tensor arena size: 34544 bytes
+  549.894 [D][micro_wake_word:060][mww]: Probed tensor arena size: 16656 bytes
+  549.929 [D][esp-idf:000][httpd]: D (19620) sendspin.ws_server: New client connection on socket 58
+  549.931 [D][esp-idf:000][httpd]: D (19622) sendspin.ws_server: WebSocket upgrade complete on socket 58, delivering connection
+  549.935 [D][esp-idf:000][SsProto]: D (19622) sendspin.conn_mgr: Admitting new connection into the nursery
+  549.942 [D][esp-idf:000][SsProto]: D (19633) sendspin.noise_handshake: server/init received: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  549.976 [D][esp-idf:000][SsProto]: D (19667) sendspin.noise_handshake: handshake: psk_id='IfugdikZmOK220z6KPj9JVQ8TbmvG_w357CxW3VdmZo' psk_category='lt'
+  550.026 [D][esp-idf:000][SsProto]: I (19701) sendspin.noise_handshake: Noise handshake complete: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms psk_category=0
+  550.026 [D][esp-idf:000][SsProto]: I (19701) sendspin.connection: Noise transport active (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms, psk_category=0)
+  550.032 [D][esp-idf:000][SsProto]: D (19723) sendspin.client: Connected to server 'Music Assistant (d5369777-music-assistant-beta)' (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms)
+  550.048 [D][esp-idf:000][SsProto]: D (19739) sendspin.client: server/activate received (activities_count=0)
+  550.049 [D][esp-idf:000][SsProto]: I (19739) sendspin.conn_mgr: Connection admitted: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  550.051 [D][esp-idf:000]: D (19742) sendspin.client: Group update - state: stopped, id: I4dPWc6TUDWRff4mE-f0pGPdjxOfo17YrURB4DPruS0, name: Home Assistant Voice 0afaa1
+  554.765 ## start wake words
+  554.785 [W][micro_wake_word:535]: Wake word detection is already running
+  555.767 ## volume 0.50
+  557.828 [D][esp-idf:000][md_reader]: D (27516) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  557.834 [D][esp-idf:000][md_reader]: I (27519) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  557.864 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  557.938 [D][ring_buffer:041]: Created ring buffer with size 9600
+  557.955 [D][speaker_mixer:369]: Starting
+  557.990 [D][debug:069]: Free Heap Size: 74864 bytes
+  557.992 [W][component:290]: debug set Warning flag: unspecified
+  557.992 [D][i2s_audio.speaker:095]: Starting
+  557.992 [D][ring_buffer:041][speaker_task]: Created ring buffer with size 38400
+  558.874 [D][micro_wake_word:060][mww]: Probed tensor arena size: 18272 bytes
+  558.992 [W][component:325]: debug cleared Warning flag
+  561.616 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.64 and max probability is 0.95
+  561.667 [D][speaker_source_media_player:304]: State changed to IDLE
+  562.245 [D][speaker_mixer:387]: Stopped
+  562.307 [D][esp-idf:000][md_reader]: D (31998) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  562.315 [D][esp-idf:000][md_reader]: I (31999) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  562.315 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  562.328 [D][ring_buffer:041]: Created ring buffer with size 9600
+  562.373 [D][speaker_mixer:369]: Starting
+  565.974 [D][esp-idf:000][md_reader]: D (35665) micro_decoder.audio_reader: HTTP read complete
+  565.975 [D][esp-idf:000][md_reader]: D (35666) micro_decoder.decoder_source: Reader finished
+  574.591 [D][esp-idf:000][md_decoder]: D (44282) micro_decoder.decoder_source: Decode finished
+  574.609 [D][speaker_source_media_player:304]: State changed to IDLE
+  575.154 [D][speaker_mixer:387]: Stopped
+  575.317 [D][esp-idf:000][md_reader]: D (45008) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  575.326 [D][esp-idf:000][md_reader]: I (45010) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  575.354 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  575.439 [D][ring_buffer:041]: Created ring buffer with size 9600
+  575.448 [D][speaker_mixer:369]: Starting
+  582.634 [D][esp-idf:000][md_reader]: D (52324) micro_decoder.audio_reader: HTTP read complete
+  582.638 [D][esp-idf:000][md_reader]: D (52325) micro_decoder.decoder_source: Reader finished
+  592.408 [D][esp-idf:000][md_decoder]: D (62092) micro_decoder.decoder_source: Decode finished
+  592.420 [D][speaker_source_media_player:304]: State changed to IDLE
+  592.935 [D][speaker_mixer:387]: Stopped
+  593.034 ## volume 0.80
+  595.100 [D][esp-idf:000][md_reader]: D (64786) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  595.102 [D][esp-idf:000][md_reader]: I (64786) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  595.102 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  595.102 [D][ring_buffer:041]: Created ring buffer with size 9600
+  595.119 [D][speaker_mixer:369]: Starting
+  599.271 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.55 and max probability is 0.86
+  599.316 [W][component:446]: speaker_source.media_player took a long time for an operation (51 ms), max is 50 ms
+  599.319 [D][speaker_source_media_player:304]: State changed to IDLE
+  599.897 [D][speaker_mixer:387]: Stopped
+  599.963 [D][esp-idf:000][md_reader]: D (69653) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  600.001 [D][esp-idf:000][md_reader]: I (69653) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  600.001 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  600.026 [D][ring_buffer:041]: Created ring buffer with size 9600
+  600.079 [D][speaker_mixer:369]: Starting
+  600.703 [I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+  601.986 [D][esp-idf:000][md_reader]: D (71675) micro_decoder.audio_reader: HTTP read complete
+  601.988 [D][esp-idf:000][md_reader]: D (71678) micro_decoder.decoder_source: Reader finished
+  602.889 [D][preferences:255]: Writing 5 items: 3 cached, 2 written, 0 failed
+  610.801 [D][esp-idf:000][md_decoder]: D (80491) micro_decoder.decoder_source: Decode finished
+  610.818 [D][speaker_source_media_player:304]: State changed to IDLE
+  611.333 [D][speaker_mixer:387]: Stopped
+  611.433 ## volume 0.50
+  613.533 [D][esp-idf:000][md_reader]: D (83219) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  613.536 [D][esp-idf:000][md_reader]: I (83220) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  613.566 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  613.642 [D][ring_buffer:041]: Created ring buffer with size 9600
+  613.660 [D][speaker_mixer:369]: Starting
+  617.359 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.56 and max probability is 0.69
+  617.442 [W][component:446]: speaker_source.media_player took a long time for an operation (82 ms), max is 60 ms
+  617.444 [D][speaker_source_media_player:304]: State changed to IDLE
+  618.007 [D][speaker_mixer:387]: Stopped
+  618.138 [D][esp-idf:000][md_reader]: D (87827) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  618.144 [D][esp-idf:000][md_reader]: I (87830) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  618.176 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  618.203 [D][ring_buffer:041]: Created ring buffer with size 9600
+  618.221 [D][speaker_mixer:369]: Starting
+  621.956 [D][esp-idf:000][md_reader]: D (91645) micro_decoder.audio_reader: HTTP read complete
+  621.960 [D][esp-idf:000][md_reader]: D (91648) micro_decoder.decoder_source: Reader finished
+  630.471 [D][esp-idf:000][md_decoder]: D (100161) micro_decoder.decoder_source: Decode finished
+  630.488 [D][speaker_source_media_player:304]: State changed to IDLE
+  631.019 [D][speaker_mixer:387]: Stopped
+  631.104 ## volume 1.00
+  632.167 [D][esp-idf:000][md_reader]: D (101856) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  632.184 [D][esp-idf:000][md_reader]: I (101857) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  632.184 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  632.184 [D][ring_buffer:041]: Created ring buffer with size 9600
+  632.201 [D][speaker_mixer:369]: Starting
+  634.134 [D][esp-idf:000][md_reader]: D (103823) micro_decoder.audio_reader: HTTP read complete
+  634.135 [D][esp-idf:000][md_reader]: D (103824) micro_decoder.decoder_source: Reader finished
+  642.951 [D][esp-idf:000][md_decoder]: D (112641) micro_decoder.decoder_source: Decode finished
+  642.954 [D][speaker_source_media_player:304]: State changed to IDLE
+  643.515 [D][speaker_mixer:387]: Stopped
+  643.634 [D][esp-idf:000][md_reader]: D (113323) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  643.639 [D][esp-idf:000][md_reader]: I (113324) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  643.671 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  643.749 [D][ring_buffer:041]: Created ring buffer with size 9600
+  643.766 [D][speaker_mixer:369]: Starting
+  646.912 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.53 and max probability is 0.78
+  647.003 [D][speaker_source_media_player:304]: State changed to IDLE
+  647.566 [D][speaker_mixer:387]: Stopped
+  647.619 ## volume 0.50
+  648.754 [D][esp-idf:000][md_reader]: D (118443) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  648.777 [D][esp-idf:000][md_reader]: I (118445) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  648.791 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  648.868 [D][ring_buffer:041]: Created ring buffer with size 9600
+  648.885 [D][speaker_mixer:369]: Starting
+  652.524 [D][esp-idf:000][md_reader]: D (122213) micro_decoder.audio_reader: HTTP read complete
+  652.529 [D][esp-idf:000][md_reader]: D (122214) micro_decoder.decoder_source: Reader finished
+  661.141 [D][esp-idf:000][md_decoder]: D (130831) micro_decoder.decoder_source: Decode finished
+  661.143 [D][speaker_source_media_player:304]: State changed to IDLE
+  661.704 [D][speaker_mixer:387]: Stopped
+  661.759 ## restart
+  661.842 [I][restart:011]: Restarting device
+  661.943 [I][app:300]: Rebooting safely
+  661.945 [D][debug:058]: Storing reboot source: api
+  661.950 [D][preferences:255]: Writing 3 items: 2 cached, 1 written, 0 failed
+  662.002 [D][esp-idf:000]: D (131690) sendspin.ws_server: Stopping server
+  671.284 ## reconnected
+  671.335 [D][voice_assistant:740]: Wake word audio not requested
+  671.335 [D][micro_wake_word:539]: Starting wake word detection
+  671.335 [D][micro_wake_word:557]: State changed from STOPPED to STARTING
+  671.346 [D][micro_wake_word:442]: Inference task has started, attempting to allocate memory for buffers
+  671.348 [D][micro_wake_word:447]: Inference task is running
+  671.350 [D][micro_wake_word:557]: State changed from STARTING to DETECTING_WAKE_WORD
+  671.350 [D][ring_buffer:041][mww]: Created ring buffer with size 3840
+  671.391 [D][micro_wake_word:060][mww]: Probed tensor arena size: 34528 bytes
+  671.402 [D][micro_wake_word:060][mww]: Probed tensor arena size: 16656 bytes
+  672.365 [D][esp-idf:000][httpd]: D (19421) sendspin.ws_server: New client connection on socket 58
+  672.368 [D][esp-idf:000][httpd]: D (19423) sendspin.ws_server: WebSocket upgrade complete on socket 58, delivering connection
+  672.369 [D][esp-idf:000][SsProto]: D (19424) sendspin.conn_mgr: Admitting new connection into the nursery
+  672.375 [D][esp-idf:000][SsProto]: D (19432) sendspin.noise_handshake: server/init received: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  672.411 [D][esp-idf:000][SsProto]: D (19467) sendspin.noise_handshake: handshake: psk_id='IfugdikZmOK220z6KPj9JVQ8TbmvG_w357CxW3VdmZo' psk_category='lt'
+  672.444 [D][esp-idf:000][SsProto]: I (19500) sendspin.noise_handshake: Noise handshake complete: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms psk_category=0
+  672.446 [D][esp-idf:000][SsProto]: I (19501) sendspin.connection: Noise transport active (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms, psk_category=0)
+  672.451 [D][esp-idf:000][SsProto]: D (19507) sendspin.client: Connected to server 'Music Assistant (d5369777-music-assistant-beta)' (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms)
+  672.474 [D][esp-idf:000][SsProto]: D (19529) sendspin.client: server/activate received (activities_count=0)
+  672.482 [D][esp-idf:000][SsProto]: I (19530) sendspin.conn_mgr: Connection admitted: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  672.494 [D][esp-idf:000]: D (19532) sendspin.client: Group update - state: stopped, id: 5PxxeZcOvqh7OgiuA_Vn9YKYkL5HZ3GSLWyjALMTCtw, name: Home Assistant Voice 0afaa1
+  676.285 ## start wake words
+  676.379 [W][micro_wake_word:535]: Wake word detection is already running
+  677.287 ## volume 0.50
+  679.377 [D][esp-idf:000][md_reader]: D (26432) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  679.384 [D][esp-idf:000][md_reader]: I (26432) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  679.396 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  679.486 [D][ring_buffer:041]: Created ring buffer with size 9600
+  679.506 [D][speaker_mixer:369]: Starting
+  679.553 [D][debug:069]: Free Heap Size: 74868 bytes
+  679.555 [W][component:290]: debug set Warning flag: unspecified
+  679.556 [D][i2s_audio.speaker:095]: Starting
+  679.557 [D][ring_buffer:041][speaker_task]: Created ring buffer with size 38400
+  680.413 [D][micro_wake_word:060][mww]: Probed tensor arena size: 18272 bytes
+  680.556 [W][component:325]: debug cleared Warning flag
+  686.719 [D][esp-idf:000][md_reader]: D (33773) micro_decoder.audio_reader: HTTP read complete
+  686.721 [D][esp-idf:000][md_reader]: D (33774) micro_decoder.decoder_source: Reader finished
+  696.185 [D][esp-idf:000][md_decoder]: D (43240) micro_decoder.decoder_source: Decode finished
+  696.202 [D][speaker_source_media_player:304]: State changed to IDLE
+  696.716 [D][speaker_mixer:387]: Stopped
+  696.881 [D][esp-idf:000][md_reader]: D (43937) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  696.888 [D][esp-idf:000][md_reader]: I (43937) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  696.919 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  696.994 [D][ring_buffer:041]: Created ring buffer with size 9600
+  697.011 [D][speaker_mixer:369]: Starting
+  700.646 [D][esp-idf:000][md_reader]: D (47702) micro_decoder.audio_reader: HTTP read complete
+  700.650 [D][esp-idf:000][md_reader]: D (47704) micro_decoder.decoder_source: Reader finished
+  709.264 [D][esp-idf:000][md_decoder]: D (56320) micro_decoder.decoder_source: Decode finished
+  709.266 [D][speaker_source_media_player:304]: State changed to IDLE
+  709.827 [D][speaker_mixer:387]: Stopped
+  709.910 [D][esp-idf:000][md_reader]: D (56963) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  709.984 [D][esp-idf:000][md_reader]: I (56967) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  709.984 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  709.984 [D][ring_buffer:041]: Created ring buffer with size 9600
+  709.991 [D][speaker_mixer:369]: Starting
+  716.726 [D][esp-idf:000][md_reader]: D (63781) micro_decoder.audio_reader: HTTP read complete
+  716.728 [D][esp-idf:000][md_reader]: D (63783) micro_decoder.decoder_source: Reader finished
+  723.233 [I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+  724.015 [D][preferences:255]: Writing 5 items: 4 cached, 1 written, 0 failed
+  726.444 [D][esp-idf:000][md_decoder]: D (73500) micro_decoder.decoder_source: Decode finished
+  726.462 [D][speaker_source_media_player:304]: State changed to IDLE
+  726.943 [D][speaker_mixer:387]: Stopped
+  727.079 ## volume 0.80
+  729.145 [D][esp-idf:000][md_reader]: D (76197) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  729.149 [D][esp-idf:000][md_reader]: I (76197) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  729.160 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  729.160 [D][ring_buffer:041]: Created ring buffer with size 9600
+  729.176 [D][speaker_mixer:369]: Starting
+  732.325 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.63 and max probability is 0.92
+  732.343 [D][speaker_source_media_player:304]: State changed to IDLE
+  732.920 [D][speaker_mixer:387]: Stopped
+  732.991 [D][esp-idf:000][md_reader]: D (80046) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  732.998 [D][esp-idf:000][md_reader]: I (80048) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  733.032 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  733.055 [D][ring_buffer:041]: Created ring buffer with size 9600
+  733.073 [D][speaker_mixer:369]: Starting
+  735.007 [D][esp-idf:000][md_reader]: D (82062) micro_decoder.audio_reader: HTTP read complete
+  735.009 [D][esp-idf:000][md_reader]: D (82062) micro_decoder.decoder_source: Reader finished
+  743.825 [D][esp-idf:000][md_decoder]: D (90880) micro_decoder.decoder_source: Decode finished
+  743.829 [D][speaker_source_media_player:304]: State changed to IDLE
+  744.361 ## volume 0.50
+  744.389 [D][speaker_mixer:387]: Stopped
+  746.456 [D][esp-idf:000][md_reader]: D (93504) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  746.456 [D][esp-idf:000][md_reader]: I (93504) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  746.465 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  746.465 [D][ring_buffer:041]: Created ring buffer with size 9600
+  746.480 [D][speaker_mixer:369]: Starting
+  750.741 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.51 and max probability is 0.60
+  750.796 [W][component:446]: speaker_source.media_player took a long time for an operation (53 ms), max is 50 ms
+  750.800 [D][speaker_source_media_player:304]: State changed to IDLE
+  751.361 [D][speaker_mixer:387]: Stopped
+  751.484 [D][esp-idf:000][md_reader]: D (98537) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  751.500 [D][esp-idf:000][md_reader]: I (98537) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  751.500 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  751.500 [D][ring_buffer:041]: Created ring buffer with size 9600
+  751.513 [D][speaker_mixer:369]: Starting
+  755.147 [D][esp-idf:000][md_reader]: D (102202) micro_decoder.audio_reader: HTTP read complete
+  755.148 [D][esp-idf:000][md_reader]: D (102203) micro_decoder.decoder_source: Reader finished
+  763.765 [D][esp-idf:000][md_decoder]: D (110819) micro_decoder.decoder_source: Decode finished
+  763.766 [D][speaker_source_media_player:304]: State changed to IDLE
+  764.328 [D][speaker_mixer:387]: Stopped
+  764.370 ## volume 1.00
+  765.496 [D][esp-idf:000][md_reader]: D (112549) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  765.503 [D][esp-idf:000][md_reader]: I (112553) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  765.540 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  765.610 [D][ring_buffer:041]: Created ring buffer with size 9600
+  765.627 [D][speaker_mixer:369]: Starting
+  767.666 [D][esp-idf:000][md_reader]: D (114720) micro_decoder.audio_reader: HTTP read complete
+  767.670 [D][esp-idf:000][md_reader]: D (114723) micro_decoder.decoder_source: Reader finished
+  776.385 [D][esp-idf:000][md_decoder]: D (123439) micro_decoder.decoder_source: Decode finished
+  776.386 [D][speaker_source_media_player:304]: State changed to IDLE
+  776.946 [D][speaker_mixer:387]: Stopped
+  777.065 [D][esp-idf:000][md_reader]: D (124111) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  777.068 [D][esp-idf:000][md_reader]: I (124112) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  777.073 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  777.129 [D][ring_buffer:041]: Created ring buffer with size 9600
+  777.131 [D][speaker_mixer:369]: Starting
+  780.792 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.65 and max probability is 0.87
+  780.808 [D][speaker_source_media_player:304]: State changed to IDLE
+  781.387 [D][speaker_mixer:387]: Stopped
+  781.432 ## volume 0.50
+  782.613 [D][esp-idf:000][md_reader]: D (129663) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  782.620 [D][esp-idf:000][md_reader]: I (129663) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  782.645 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  782.720 [D][ring_buffer:041]: Created ring buffer with size 9600
+  782.734 [D][speaker_mixer:369]: Starting
+  786.367 [D][esp-idf:000][md_reader]: D (133421) micro_decoder.audio_reader: HTTP read complete
+  786.370 [D][esp-idf:000][md_reader]: D (133422) micro_decoder.decoder_source: Reader finished
+  794.984 [D][esp-idf:000][md_decoder]: D (142039) micro_decoder.decoder_source: Decode finished
+  794.987 [D][speaker_source_media_player:304]: State changed to IDLE
+  795.549 [D][speaker_mixer:387]: Stopped
+  795.606 ## restart
+  795.609 [I][restart:011]: Restarting device
+  795.712 [I][app:300]: Rebooting safely
+  795.712 [D][debug:058]: Storing reboot source: api
+  795.763 [D][esp-idf:000]: D (142818) sendspin.ws_server: Stopping server
+  805.028 ## reconnected
+  805.368 [D][api:328]: Accept 192.168.68.104
+  805.370 [D][api.connection:2854]: Home Assistant 2026.12.0b3 (192.168.68.104): connected
+  805.462 [D][voice_assistant:740]: Wake word audio not requested
+  805.462 [D][micro_wake_word:539]: Starting wake word detection
+  805.468 [D][micro_wake_word:557]: State changed from STOPPED to STARTING
+  805.485 [D][micro_wake_word:442]: Inference task has started, attempting to allocate memory for buffers
+  805.485 [D][micro_wake_word:447]: Inference task is running
+  805.485 [D][micro_wake_word:557]: State changed from STARTING to DETECTING_WAKE_WORD
+  805.485 [D][ring_buffer:041][mww]: Created ring buffer with size 3840
+  805.528 [D][micro_wake_word:060][mww]: Probed tensor arena size: 34528 bytes
+  805.539 [D][micro_wake_word:060][mww]: Probed tensor arena size: 16656 bytes
+  806.109 [D][esp-idf:000][httpd]: D (19407) sendspin.ws_server: New client connection on socket 58
+  806.111 [D][esp-idf:000][httpd]: D (19410) sendspin.ws_server: WebSocket upgrade complete on socket 58, delivering connection
+  806.138 [D][esp-idf:000][SsProto]: D (19411) sendspin.conn_mgr: Admitting new connection into the nursery
+  806.141 [D][esp-idf:000][SsProto]: D (19439) sendspin.noise_handshake: server/init received: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  806.176 [D][esp-idf:000][SsProto]: D (19474) sendspin.noise_handshake: handshake: psk_id='IfugdikZmOK220z6KPj9JVQ8TbmvG_w357CxW3VdmZo' psk_category='lt'
+  806.210 [D][esp-idf:000][SsProto]: I (19508) sendspin.noise_handshake: Noise handshake complete: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms psk_category=0
+  806.212 [D][esp-idf:000][SsProto]: I (19508) sendspin.connection: Noise transport active (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms, psk_category=0)
+  806.231 [D][esp-idf:000][SsProto]: D (19529) sendspin.client: Connected to server 'Music Assistant (d5369777-music-assistant-beta)' (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms)
+  806.236 [D][esp-idf:000][SsProto]: D (19534) sendspin.client: server/activate received (activities_count=0)
+  806.241 [D][esp-idf:000][SsProto]: I (19535) sendspin.conn_mgr: Connection admitted: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  806.241 [D][esp-idf:000]: D (19538) sendspin.client: Group update - state: stopped, id: btKWNDmk1BAgTKEFrzwSrlSKNdPgz46FbnQFEtvgcEc, name: Home Assistant Voice 0afaa1
+  810.030 ## start wake words
+  810.116 [W][micro_wake_word:535]: Wake word detection is already running
+  811.031 ## volume 0.50
+  813.121 [D][esp-idf:000][md_reader]: D (26411) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  813.125 [D][esp-idf:000][md_reader]: I (26411) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  813.157 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  813.226 [D][ring_buffer:041]: Created ring buffer with size 9600
+  813.227 [D][speaker_mixer:369]: Starting
+  813.247 [D][debug:069]: Free Heap Size: 74876 bytes
+  813.247 [W][component:290]: debug set Warning flag: unspecified
+  813.247 [D][i2s_audio.speaker:095]: Starting
+  813.247 [D][ring_buffer:041][speaker_task]: Created ring buffer with size 38400
+  814.149 [D][micro_wake_word:060][mww]: Probed tensor arena size: 18256 bytes
+  814.254 [W][component:325]: debug cleared Warning flag
+  820.510 [D][esp-idf:000][md_reader]: D (33806) micro_decoder.audio_reader: HTTP read complete
+  820.515 [D][esp-idf:000][md_reader]: D (33809) micro_decoder.decoder_source: Reader finished
+  830.175 [D][esp-idf:000][md_decoder]: D (43473) micro_decoder.decoder_source: Decode finished
+  830.179 [D][speaker_source_media_player:304]: State changed to IDLE
+  830.695 [D][speaker_mixer:387]: Stopped
+  830.943 [D][esp-idf:000][md_reader]: D (44240) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  830.958 [D][esp-idf:000][md_reader]: I (44241) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  830.958 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  831.013 [D][ring_buffer:041]: Created ring buffer with size 9600
+  831.015 [D][speaker_mixer:369]: Starting
+  834.640 [D][esp-idf:000][md_reader]: D (47937) micro_decoder.audio_reader: HTTP read complete
+  834.651 [D][esp-idf:000][md_reader]: D (47940) micro_decoder.decoder_source: Reader finished
+  843.261 [D][speaker_source_media_player:304]: State changed to IDLE
+  843.261 [D][esp-idf:000][md_decoder]: D (56553) micro_decoder.decoder_source: Decode finished
+  843.818 [D][speaker_mixer:387]: Stopped
+  843.941 [D][esp-idf:000][md_reader]: D (57235) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  843.953 [D][esp-idf:000][md_reader]: I (57236) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  843.953 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  844.013 [D][ring_buffer:041]: Created ring buffer with size 9600
+  844.017 [D][speaker_mixer:369]: Starting
+  851.287 [D][esp-idf:000][md_reader]: D (64584) micro_decoder.audio_reader: HTTP read complete
+  851.288 [D][esp-idf:000][md_reader]: D (64586) micro_decoder.decoder_source: Reader finished
+  856.987 [I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+  858.881 [D][preferences:255]: Writing 5 items: 4 cached, 1 written, 0 failed
+  860.655 [D][esp-idf:000][md_decoder]: D (73953) micro_decoder.decoder_source: Decode finished
+  860.657 [D][speaker_source_media_player:304]: State changed to IDLE
+  861.172 [D][speaker_mixer:387]: Stopped
+  861.271 ## volume 0.80
+  863.375 [D][esp-idf:000][md_reader]: D (76671) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  863.380 [D][esp-idf:000][md_reader]: I (76671) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  863.384 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  863.389 [D][ring_buffer:041]: Created ring buffer with size 9600
+  863.401 [D][speaker_mixer:369]: Starting
+  867.053 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.56 and max probability is 0.86
+  867.093 [D][speaker_source_media_player:304]: State changed to IDLE
+  867.673 [D][speaker_mixer:387]: Stopped
+  867.745 [D][esp-idf:000][md_reader]: D (81042) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  867.753 [D][esp-idf:000][md_reader]: I (81043) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  867.756 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  867.813 [D][ring_buffer:041]: Created ring buffer with size 9600
+  867.814 [D][speaker_mixer:369]: Starting
+  869.737 [D][esp-idf:000][md_reader]: D (83034) micro_decoder.audio_reader: HTTP read complete
+  869.741 [D][esp-idf:000][md_reader]: D (83037) micro_decoder.decoder_source: Reader finished
+  878.556 [D][esp-idf:000][md_decoder]: D (91853) micro_decoder.decoder_source: Decode finished
+  878.574 [D][speaker_source_media_player:304]: State changed to IDLE
+  879.121 [D][speaker_mixer:387]: Stopped
+  879.198 ## volume 0.50
+  881.311 [D][esp-idf:000][md_reader]: D (94606) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  881.316 [D][esp-idf:000][md_reader]: I (94607) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  881.319 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  881.320 [D][ring_buffer:041]: Created ring buffer with size 9600
+  881.349 [D][speaker_mixer:369]: Starting
+  888.627 [D][esp-idf:000][md_reader]: D (101923) micro_decoder.audio_reader: HTTP read complete
+  888.633 [D][esp-idf:000][md_reader]: D (101925) micro_decoder.decoder_source: Reader finished
+  898.295 [D][esp-idf:000][md_decoder]: D (111592) micro_decoder.decoder_source: Decode finished
+  898.299 [D][speaker_source_media_player:304]: State changed to IDLE
+  898.813 [D][speaker_mixer:387]: Stopped
+  899.043 [D][esp-idf:000][md_reader]: D (112339) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  899.051 [D][esp-idf:000][md_reader]: I (112339) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  899.051 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  899.060 [D][ring_buffer:041]: Created ring buffer with size 9600
+  899.070 [D][speaker_mixer:369]: Starting
+  902.708 [D][esp-idf:000][md_reader]: D (116004) micro_decoder.audio_reader: HTTP read complete
+  902.711 [D][esp-idf:000][md_reader]: D (116005) micro_decoder.decoder_source: Reader finished
+  911.325 [D][esp-idf:000][md_decoder]: D (124622) micro_decoder.decoder_source: Decode finished
+  911.343 [D][speaker_source_media_player:304]: State changed to IDLE
+  911.890 [D][speaker_mixer:387]: Stopped
+  911.958 ## volume 1.00
+  913.051 [D][esp-idf:000][md_reader]: D (126348) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  913.060 [D][esp-idf:000][md_reader]: I (126349) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+  913.089 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  913.167 [D][ring_buffer:041]: Created ring buffer with size 9600
+  913.181 [D][speaker_mixer:369]: Starting
+  915.118 [D][esp-idf:000][md_reader]: D (128414) micro_decoder.audio_reader: HTTP read complete
+  915.121 [D][esp-idf:000][md_reader]: D (128415) micro_decoder.decoder_source: Reader finished
+  918.881 [D][preferences:255]: Writing 1 items: 0 cached, 1 written, 0 failed
+  923.935 [D][esp-idf:000][md_decoder]: D (137232) micro_decoder.decoder_source: Decode finished
+  923.937 [D][speaker_source_media_player:304]: State changed to IDLE
+  924.503 [D][speaker_mixer:387]: Stopped
+  924.578 [D][esp-idf:000][md_reader]: D (137874) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  924.589 [D][esp-idf:000][md_reader]: I (137875) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+  924.620 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  924.691 [D][ring_buffer:041]: Created ring buffer with size 9600
+  924.708 [D][speaker_mixer:369]: Starting
+  931.897 [D][esp-idf:000][md_reader]: D (145193) micro_decoder.audio_reader: HTTP read complete
+  931.899 [D][esp-idf:000][md_reader]: D (145194) micro_decoder.decoder_source: Reader finished
+  931.980 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.62 and max probability is 0.87
+  932.048 [W][component:446]: speaker_source.media_player took a long time for an operation (67 ms), max is 50 ms
+  932.052 [D][speaker_source_media_player:304]: State changed to IDLE
+  932.628 [D][speaker_mixer:387]: Stopped
+  932.663 ## volume 0.50
+  933.737 [D][esp-idf:000][md_reader]: D (147033) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  933.744 [D][esp-idf:000][md_reader]: I (147033) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  933.753 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  933.753 [D][ring_buffer:041]: Created ring buffer with size 9600
+  933.770 [D][speaker_mixer:369]: Starting
+  937.408 [D][esp-idf:000][md_reader]: D (150704) micro_decoder.audio_reader: HTTP read complete
+  937.409 [D][esp-idf:000][md_reader]: D (150705) micro_decoder.decoder_source: Reader finished
+  946.024 [D][esp-idf:000][md_decoder]: D (159321) micro_decoder.decoder_source: Decode finished
+  946.026 [D][speaker_source_media_player:304]: State changed to IDLE
+  946.588 [D][speaker_mixer:387]: Stopped
+  946.642 ## restart
+  946.718 [I][restart:011]: Restarting device
+  946.820 [I][app:300]: Rebooting safely
+  946.821 [D][debug:058]: Storing reboot source: api
+  946.825 [D][preferences:255]: Writing 3 items: 2 cached, 1 written, 0 failed
+  946.878 [D][esp-idf:000]: D (160175) sendspin.ws_server: Stopping server
+  956.142 ## reconnected
+  956.207 [D][api:328]: Accept 192.168.68.104
+  956.207 [D][api.connection:2854]: Home Assistant 2026.12.0b3 (192.168.68.104): connected
+  956.211 [D][voice_assistant:740]: Wake word audio not requested
+  956.212 [D][micro_wake_word:539]: Starting wake word detection
+  956.215 [D][micro_wake_word:557]: State changed from STOPPED to STARTING
+  956.230 [D][micro_wake_word:442]: Inference task has started, attempting to allocate memory for buffers
+  956.231 [D][micro_wake_word:447]: Inference task is running
+  956.243 [D][micro_wake_word:557]: State changed from STARTING to DETECTING_WAKE_WORD
+  956.245 [D][ring_buffer:041][mww]: Created ring buffer with size 3840
+  956.274 [D][micro_wake_word:060][mww]: Probed tensor arena size: 34544 bytes
+  956.286 [D][micro_wake_word:060][mww]: Probed tensor arena size: 16656 bytes
+  957.317 [D][esp-idf:000][httpd]: D (19611) sendspin.ws_server: New client connection on socket 58
+  957.319 [D][esp-idf:000][httpd]: D (19614) sendspin.ws_server: WebSocket upgrade complete on socket 58, delivering connection
+  957.321 [D][esp-idf:000][SsProto]: D (19615) sendspin.conn_mgr: Admitting new connection into the nursery
+  957.325 [D][esp-idf:000][SsProto]: D (19621) sendspin.noise_handshake: server/init received: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  957.365 [D][esp-idf:000][SsProto]: D (19655) sendspin.noise_handshake: handshake: psk_id='IfugdikZmOK220z6KPj9JVQ8TbmvG_w357CxW3VdmZo' psk_category='lt'
+  957.399 [D][esp-idf:000][SsProto]: I (19691) sendspin.noise_handshake: Noise handshake complete: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms psk_category=0
+  957.413 [D][esp-idf:000][SsProto]: I (19692) sendspin.connection: Noise transport active (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms, psk_category=0)
+  957.413 [D][esp-idf:000][SsProto]: D (19703) sendspin.client: Connected to server 'Music Assistant (d5369777-music-assistant-beta)' (server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms)
+  957.423 [D][esp-idf:000][SsProto]: D (19719) sendspin.client: server/activate received (activities_count=0)
+  957.425 [D][esp-idf:000][SsProto]: I (19720) sendspin.conn_mgr: Connection admitted: server_id=BXBAZnlecuE-_jwOMQgdFbGGeNl1qU_-42JkEkyqUms
+  957.426 [D][esp-idf:000]: D (19722) sendspin.client: Group update - state: stopped, id: TjrJNJT2BAgm91y_Fou5DwEl4fiBFbjOvYgRZDaBlmw, name: Home Assistant Voice 0afaa1
+  961.143 ## start wake words
+  961.262 [W][micro_wake_word:535]: Wake word detection is already running
+  962.144 ## volume 0.50
+  964.259 [D][esp-idf:000][md_reader]: D (26555) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  964.266 [D][esp-idf:000][md_reader]: I (26555) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+  964.284 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  964.373 [D][ring_buffer:041]: Created ring buffer with size 9600
+  964.392 [D][speaker_mixer:369]: Starting
+  964.431 [D][debug:069]: Free Heap Size: 74868 bytes
+  964.431 [W][component:290]: debug set Warning flag: unspecified
+  964.431 [D][i2s_audio.speaker:095]: Starting
+  964.432 [D][ring_buffer:041][speaker_task]: Created ring buffer with size 38400
+  965.296 [D][micro_wake_word:060][mww]: Probed tensor arena size: 18256 bytes
+  965.428 [W][component:325]: debug cleared Warning flag
+  971.055 [D][esp-idf:000][md_reader]: D (33345) micro_decoder.audio_reader: HTTP read complete
+  971.055 [D][esp-idf:000][md_reader]: D (33348) micro_decoder.decoder_source: Reader finished
+  980.867 [D][esp-idf:000][md_decoder]: D (43162) micro_decoder.decoder_source: Decode finished
+  980.869 [D][speaker_source_media_player:304]: State changed to IDLE
+  981.369 [D][speaker_mixer:387]: Stopped
+  981.412 [D][esp-idf:000][md_reader]: D (43706) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  981.431 [D][esp-idf:000][md_reader]: I (43707) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+  981.431 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  981.437 [D][ring_buffer:041]: Created ring buffer with size 9600
+  981.485 [D][speaker_mixer:369]: Starting
+  985.181 [D][esp-idf:000][md_reader]: D (47475) micro_decoder.audio_reader: HTTP read complete
+  985.183 [D][esp-idf:000][md_reader]: D (47477) micro_decoder.decoder_source: Reader finished
+  993.697 [D][esp-idf:000][md_decoder]: D (55992) micro_decoder.decoder_source: Decode finished
+  993.699 [D][speaker_source_media_player:304]: State changed to IDLE
+  994.260 [D][speaker_mixer:387]: Stopped
+  994.338 [D][esp-idf:000][md_reader]: D (56633) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+  994.344 [D][esp-idf:000][md_reader]: I (56633) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+  994.356 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+  994.362 [D][ring_buffer:041]: Created ring buffer with size 9600
+  994.374 [D][speaker_mixer:369]: Starting
+ 1002.058 [D][esp-idf:000][md_reader]: D (64352) micro_decoder.audio_reader: HTTP read complete
+ 1002.060 [D][esp-idf:000][md_reader]: D (64354) micro_decoder.decoder_source: Reader finished
+ 1008.096 [I][safe_mode:150]: Boot seems successful; resetting boot loop counter
+ 1010.514 [D][preferences:255]: Writing 5 items: 4 cached, 1 written, 0 failed
+ 1011.330 [D][esp-idf:000][md_decoder]: D (73621) micro_decoder.decoder_source: Decode finished
+ 1011.332 [D][speaker_source_media_player:304]: State changed to IDLE
+ 1011.845 [D][speaker_mixer:387]: Stopped
+ 1011.942 ## volume 0.80
+ 1014.007 [D][esp-idf:000][md_reader]: D (76299) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+ 1014.029 [D][esp-idf:000][md_reader]: I (76299) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_b.flac (FLAC)
+ 1014.029 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+ 1014.080 [D][ring_buffer:041]: Created ring buffer with size 9600
+ 1014.101 [D][speaker_mixer:369]: Starting
+ 1018.220 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.53 and max probability is 0.84
+ 1018.261 [D][speaker_source_media_player:304]: State changed to IDLE
+ 1018.840 [D][speaker_mixer:387]: Stopped
+ 1018.909 [D][esp-idf:000][md_reader]: D (81195) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+ 1018.966 [D][esp-idf:000][md_reader]: I (81196) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+ 1018.966 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+ 1018.966 [D][ring_buffer:041]: Created ring buffer with size 9600
+ 1018.970 [D][speaker_mixer:369]: Starting
+ 1021.100 [D][esp-idf:000][md_reader]: D (83394) micro_decoder.audio_reader: HTTP read complete
+ 1021.102 [D][esp-idf:000][md_reader]: D (83396) micro_decoder.decoder_source: Reader finished
+ 1029.718 [D][esp-idf:000][md_decoder]: D (92011) micro_decoder.decoder_source: Decode finished
+ 1029.722 [D][speaker_source_media_player:304]: State changed to IDLE
+ 1030.280 [D][speaker_mixer:387]: Stopped
+ 1030.333 ## volume 0.50
+ 1032.454 [D][esp-idf:000][md_reader]: D (94747) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+ 1032.462 [D][esp-idf:000][md_reader]: I (94753) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_c.flac (FLAC)
+ 1032.493 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+ 1032.574 [D][ring_buffer:041]: Created ring buffer with size 9600
+ 1032.593 [D][speaker_mixer:369]: Starting
+ 1036.233 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.60 and max probability is 0.95
+ 1036.282 [D][speaker_source_media_player:304]: State changed to IDLE
+ 1036.859 [D][speaker_mixer:387]: Stopped
+ 1036.924 [D][esp-idf:000][md_reader]: D (99218) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+ 1036.934 [D][esp-idf:000][md_reader]: I (99218) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+ 1036.934 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+ 1036.934 [D][ring_buffer:041]: Created ring buffer with size 9600
+ 1036.948 [D][speaker_mixer:369]: Starting
+ 1040.590 [D][esp-idf:000][md_reader]: D (102883) micro_decoder.audio_reader: HTTP read complete
+ 1040.592 [D][esp-idf:000][md_reader]: D (102884) micro_decoder.decoder_source: Reader finished
+ 1049.207 [D][esp-idf:000][md_decoder]: D (111501) micro_decoder.decoder_source: Decode finished
+ 1049.208 [D][speaker_source_media_player:304]: State changed to IDLE
+ 1049.772 [D][speaker_mixer:387]: Stopped
+ 1049.822 ## volume 1.00
+ 1050.885 [D][esp-idf:000][md_reader]: D (113178) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+ 1050.892 [D][esp-idf:000][md_reader]: I (113183) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_b.flac (FLAC)
+ 1050.926 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+ 1050.952 [D][ring_buffer:041]: Created ring buffer with size 9600
+ 1050.970 [D][speaker_mixer:369]: Starting
+ 1052.910 [D][esp-idf:000][md_reader]: D (115203) micro_decoder.audio_reader: HTTP read complete
+ 1052.912 [D][esp-idf:000][md_reader]: D (115204) micro_decoder.decoder_source: Reader finished
+ 1061.727 [D][esp-idf:000][md_decoder]: D (124021) micro_decoder.decoder_source: Decode finished
+ 1061.728 [D][speaker_source_media_player:304]: State changed to IDLE
+ 1062.290 [D][speaker_mixer:387]: Stopped
+ 1062.456 [D][esp-idf:000][md_reader]: D (124750) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+ 1062.461 [D][esp-idf:000][md_reader]: I (124752) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/stop_a.flac (FLAC)
+ 1062.501 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+ 1062.574 [D][ring_buffer:041]: Created ring buffer with size 9600
+ 1062.590 [D][speaker_mixer:369]: Starting
+ 1065.740 [D][micro_wake_word:503]: Detected 'Stop' with sliding average probability is 0.53 and max probability is 0.78
+ 1065.828 [W][component:446]: speaker_source.media_player took a long time for an operation (87 ms), max is 50 ms
+ 1065.831 [D][speaker_source_media_player:304]: State changed to IDLE
+ 1066.392 [D][speaker_mixer:387]: Stopped
+ 1066.445 ## volume 0.50
+ 1067.587 [D][esp-idf:000][md_reader]: D (129878) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+ 1067.590 [D][esp-idf:000][md_reader]: I (129880) micro_decoder.audio_reader: Streaming http://192.168.68.75:8767/cond_a.flac (FLAC)
+ 1067.627 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+ 1067.694 [D][ring_buffer:041]: Created ring buffer with size 9600
+ 1067.711 [D][speaker_mixer:369]: Starting
+ 1071.349 [D][esp-idf:000][md_reader]: D (133643) micro_decoder.audio_reader: HTTP read complete
+ 1071.352 [D][esp-idf:000][md_reader]: D (133645) micro_decoder.decoder_source: Reader finished
+ 1079.966 [D][esp-idf:000][md_decoder]: D (142260) micro_decoder.decoder_source: Decode finished
+ 1079.968 [D][speaker_source_media_player:304]: State changed to IDLE
+ 1080.530 [D][speaker_mixer:387]: Stopped
+ 1080.668 [D][api.connection:2854]: aioesphomeapi (192.168.68.75): disconnected

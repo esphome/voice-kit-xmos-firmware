@@ -228,8 +228,8 @@
     4096,                   /* Sector erase is always 4KB */ \
     0x06,                   /* QSPI_WREN */ \
     0x04,                   /* QSPI_WRDI */ \
-    PROT_TYPE_SR,           /* Protection via SR */ \
-    {{0x18,0x00},{0,0}},    /* QSPI_SP, QSPI_SU */ \
+    PROT_TYPE_NONE,         /* No status register write at connect */ \
+    {{0,0},{0,0}},          /* QSPI_SP, QSPI_SU */ \
     0x02,                   /* QSPI_PP */ \
     0xEB,                   /* QSPI_READ_FAST */ \
     1,                      /* 1 read dummy byte */ \
@@ -255,8 +255,8 @@
     4096,                   /* Sector erase is always 4KB */ \
     0x06,                   /* QSPI_WREN */ \
     0x04,                   /* QSPI_WRDI */ \
-    PROT_TYPE_SR,           /* Protection via SR */ \
-    {{0x18,0x00},{0,0}},    /* QSPI_SP, QSPI_SU */ \
+    PROT_TYPE_NONE,         /* No status register write at connect */ \
+    {{0,0},{0,0}},          /* QSPI_SP, QSPI_SU */ \
     0x02,                   /* QSPI_PP */ \
     0xEB,                   /* QSPI_READ_FAST */ \
     1,                      /* 1 read dummy byte */ \

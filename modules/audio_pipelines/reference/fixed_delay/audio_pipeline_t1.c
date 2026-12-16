@@ -31,6 +31,50 @@ static stage_delay_ctx_t DWORD_ALIGNED delay_buf_state = {};
 #endif
 static aec_ctx_t DWORD_ALIGNED aec_state = {};
 
+/* Gain from the AEC reference to the speaker, Q8.24 (see audio_pipeline_set_aec_ref_gain()).
+ * Written by aec_ref_gain_rx(), read by stage_aec(). */
+#define AEC_REF_GAIN_UNITY (1 << 24)
+static volatile int32_t aec_ref_gain_q24 = AEC_REF_GAIN_UNITY;
+
+static void aec_ref_gain_rx(void *arg)
+{
+    (void) arg;
+    for (;;) {
+        int32_t gain_q24;
+        size_t len = rtos_intertile_rx_len(intertile_ctx, appconfAEC_REF_GAIN_PORT, portMAX_DELAY);
+        if (len == sizeof(gain_q24)) {
+            rtos_intertile_rx_data(intertile_ctx, &gain_q24, sizeof(gain_q24));
+            aec_ref_gain_q24 = gain_q24;
+        } else {
+            /* Not ours: drain it */
+            uint8_t junk[16];
+            while (len > 0) {
+                size_t n = len < sizeof(junk) ? len : sizeof(junk);
+                rtos_intertile_rx_data(intertile_ctx, junk, n);
+                len -= n;
+            }
+        }
+    }
+}
+
+/* What the speaker gets, as far as the AEC's model goes: the reference times the DAC's
+ * digital gain, saturating where the DAC's digital path would clip. */
+static void scale_reference(frame_data_t *frame_data)
+{
+    const int32_t gain_q24 = aec_ref_gain_q24;
+    if (gain_q24 == AEC_REF_GAIN_UNITY) {
+        return;
+    }
+    for (int ch = 0; ch < AEC_MAX_X_CHANNELS; ch++) {
+        int32_t *x = frame_data->aec_reference_audio_samples[ch];
+        for (int i = 0; i < appconfAUDIO_PIPELINE_FRAME_ADVANCE; i++) {
+            int64_t v = ((int64_t)x[i] * gain_q24) >> 24;
+            if (v > INT32_MAX) v = INT32_MAX;
+            if (v < INT32_MIN) v = INT32_MIN;
+            x[i] = (int32_t)v;
+        }
+    }
+}
 
 static void *audio_pipeline_input_i(void *input_app_data)
 {
@@ -106,11 +150,46 @@ static void stage_delay(frame_data_t *frame_data)
 #endif /* appconfAUDIO_PIPELINE_SKIP_DELAY */
 }
 
+#if FFVA_MEASURE_AEC
+/* Top 16 bits of a sample, rounded and saturated. */
+static inline uint32_t measure_hi16(int32_t v)
+{
+    int64_t r = ((int64_t)v + 0x8000) >> 16;
+    if (r > INT16_MAX) r = INT16_MAX;
+    if (r < INT16_MIN) r = INT16_MIN;
+    return (uint16_t)(int16_t)r;
+}
+
+/* Measurement build: the raw mic passthrough (PIPELINE_STAGE_NONE) carries what the
+ * AEC saw and produced, two 16-bit signals per 32-bit sample (high half, low half):
+ *   channel 0: mic 0 into the AEC (after the static delay) | reference L
+ *   channel 1: mic 0 out of the AEC                         | reference R
+ * All four are sample-aligned exactly as the AEC processes them. */
+static void measure_pack(frame_data_t *frame_data,
+                         const int32_t *mic0_in,
+                         const int32_t *mic0_out)
+{
+    for (int i = 0; i < appconfAUDIO_PIPELINE_FRAME_ADVANCE; i++) {
+        frame_data->mic_samples_passthrough[0][i] = (int32_t)(
+            (measure_hi16(mic0_in[i]) << 16) |
+            measure_hi16(frame_data->aec_reference_audio_samples[0][i]));
+        frame_data->mic_samples_passthrough[1][i] = (int32_t)(
+            (measure_hi16(mic0_out[i]) << 16) |
+            measure_hi16(frame_data->aec_reference_audio_samples[1][i]));
+    }
+}
+#endif
+
 static void stage_aec(frame_data_t *frame_data)
 {
 #if appconfAUDIO_PIPELINE_SKIP_AEC
 #else
     int32_t DWORD_ALIGNED stage1_output[AEC_MAX_Y_CHANNELS][appconfAUDIO_PIPELINE_FRAME_ADVANCE];
+#if FFVA_MEASURE_AEC
+    int32_t mic0_in[appconfAUDIO_PIPELINE_FRAME_ADVANCE];
+    memcpy(mic0_in, frame_data->samples[0], sizeof(mic0_in));
+#endif
+    scale_reference(frame_data);
 
     aec_process_frame_1thread(
             &aec_state.aec_main_state,
@@ -124,6 +203,9 @@ static void stage_aec(frame_data_t *frame_data)
                                     frame_data->aec_reference_audio_samples,
                                     aec_state.aec_main_state.shared_state->num_x_channels);
     frame_data->aec_corr_factor = aec_calc_corr_factor(&aec_state.aec_main_state, 0);
+#if FFVA_MEASURE_AEC
+    measure_pack(frame_data, mic0_in, stage1_output[0]);
+#endif
     memcpy(frame_data->samples, stage1_output, AEC_MAX_Y_CHANNELS * appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
 #endif
 }
@@ -164,6 +246,13 @@ void audio_pipeline_init(
     };
 
     initialize_pipeline_stages();
+
+    xTaskCreate((TaskFunction_t) aec_ref_gain_rx,
+                "aec_ref_gain_rx",
+                RTOS_THREAD_STACK_SIZE(aec_ref_gain_rx),
+                NULL,
+                appconfAUDIO_PIPELINE_TASK_PRIORITY,
+                NULL);
 
     generic_pipeline_init((pipeline_input_t)audio_pipeline_input_i,
                         (pipeline_output_t)audio_pipeline_output_i,

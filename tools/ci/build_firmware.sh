@@ -20,10 +20,6 @@
 # So the build always runs at the same two paths inside the container, and the
 # image does not depend on where the checkout is.
 #
-# The two paths are the ones of the v1.3.1 release build. A build of the v1.3.1
-# sources then gives the release image, except for the order of two constant
-# sections on tile 1.
-#
 # Only the upgrade image is the same in each build. The .xe files also hold
 # symbol names that the tools make from random temporary file names.
 set -euo pipefail
@@ -31,10 +27,9 @@ set -euo pipefail
 # Tag v3.0.0, XTC 15.2.1. Later builder images have XTC 15.3.0, which does not
 # build the FreeRTOS port of the pinned fwk_rtos.
 BUILDER_IMAGE="ghcr.io/xmos/xcore_builder@sha256:2e3c38d2c493e8d21d6f3a85e7c565d197d766d1b3a631655ec015f835df05c1"
-BUILDER_TOOLS_PATH="/XMOS/XTC/15.2.1"
+TOOLS_PATH="/XMOS/XTC/15.2.1"
 
-SOURCE_PATH="/Users/kburzinski/Development/Embedded/Xmos/projects/esphome/voice-kit-xmos-firmware"
-TOOLS_PATH="/Applications/XMOS_XTC_15.2.1"
+SOURCE_PATH="/build/voice-kit-xmos-firmware"
 
 TARGET="example_ffva_int_fixed_delay"
 
@@ -68,8 +63,6 @@ fi
     -v "$ROOT:$SOURCE_PATH" -w "$SOURCE_PATH" \
     "$BUILDER_IMAGE" bash -c "
         set -euo pipefail
-        mkdir -p $(dirname "$TOOLS_PATH")
-        cp -a $BUILDER_TOOLS_PATH $TOOLS_PATH
         cd $TOOLS_PATH
         set +u; source SetEnv; set -u
         cd $SOURCE_PATH

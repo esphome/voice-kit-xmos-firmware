@@ -8,11 +8,14 @@
 #include <string.h>
 #include <platform.h>
 #include <xassert.h>
+#include <xcore/interrupt.h>
 
+#include "quadflashlib.h"
 #include "platform/platform_conf.h"
 #include "servicer.h"
 #include "configuration_servicer.h"
 #include "configuration_common.h"
+#include "platform/driver_instances.h"
 #include "audio_pipeline.h"
 
 static uint8_t vnr_value = 0;
@@ -20,6 +23,55 @@ static uint8_t vnr_value = 0;
 static enum e_pipeline_processing_stages channel_0_stage = PIPELINE_STAGE_AGC;
 static enum e_pipeline_processing_stages channel_1_stage = PIPELINE_STAGE_AEC;
 static float aec_ref_gain = 1.0f;
+
+#if ON_TILE(FLASH_TILE_NO)
+
+#define FLASH_COMMAND_READ_STATUS_1 (0x05)
+#define FLASH_COMMAND_READ_STATUS_2 (0x35)
+#define FLASH_COMMAND_READ_ID       (0x9F)
+#define FLASH_ID_LEN                (3)
+#define FLASH_STATUS_PAYLOAD_LEN    (1 + 2 + FLASH_ID_LEN)
+
+// Sends one read command to the flash. The flash driver masks the interrupts
+// for each transfer in the same way.
+static int flash_read_command(unsigned int command, uint8_t *data, size_t len)
+{
+    int ret;
+
+    interrupt_mask_all();
+    ret = fl_command(command, NULL, 0, data, len);
+    interrupt_unmask_all();
+    return ret;
+}
+
+// Reads status registers 1 and 2 and the JEDEC ID of the flash. It sends only
+// read commands. A write command on this path can stop the boot of the device:
+// the quad enable bit is in status register 2.
+static control_ret_t flash_status_read(uint8_t *payload, size_t payload_len)
+{
+    uint32_t dummy = 0;
+    int failed = 0;
+
+    if (payload_len != FLASH_STATUS_PAYLOAD_LEN)
+    {
+        return SERVICER_WRONG_COMMAND_LEN;
+    }
+
+    // The flash library is not safe for calls from two tasks. The lock keeps
+    // new operations out of the queue of the flash task. The read returns
+    // when the flash task has completed all earlier operations. The flash
+    // task then waits, and the library is connected.
+    rtos_qspi_flash_lock(qspi_flash_ctx);
+    rtos_qspi_flash_read(qspi_flash_ctx, (uint8_t *) &dummy, 0, sizeof(dummy));
+    failed |= flash_read_command(FLASH_COMMAND_READ_STATUS_1, &payload[1], 1);
+    failed |= flash_read_command(FLASH_COMMAND_READ_STATUS_2, &payload[2], 1);
+    failed |= flash_read_command(FLASH_COMMAND_READ_ID, &payload[3], FLASH_ID_LEN);
+    rtos_qspi_flash_unlock(qspi_flash_ctx);
+
+    return failed ? CONTROL_ERROR : CONTROL_SUCCESS;
+}
+
+#endif /* ON_TILE(FLASH_TILE_NO) */
 
 void configuration_servicer_init(servicer_t *servicer)
 {
@@ -106,6 +158,14 @@ control_ret_t configuration_servicer_read_cmd(control_resource_info_t *res_info,
             memcpy(&payload[1], &aec_ref_gain, sizeof(aec_ref_gain));
         }
         break;
+#if ON_TILE(FLASH_TILE_NO)
+        case CONFIGURATION_SERVICER_RESID_FLASH_STATUS:
+        {
+            ret = flash_status_read(payload, payload_len);
+            payload[0] = ret;
+        }
+        break;
+#endif
         default:
         {
             // rtos_printf("CONFIGURATION_SERVICER UNHANDLED COMMAND!!!\n");

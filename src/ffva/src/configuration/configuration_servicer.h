@@ -11,7 +11,10 @@
 #define CONFIGURATION_SERVICER_RESID_CHANNEL_1_STAGE    0x40
 /* AEC reference gain: float32, little-endian, linear (see audio_pipeline_set_aec_ref_gain()) */
 #define CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN       0x50
+// Read only.
+#define CONFIGURATION_SERVICER_RESID_FLASH_STATUS       0x60
 
+// The servicer does not use the command map. The map does not have the flash status command.
 #define NUM_CONFIGURATION_SERVICER_RESID_CMDS           4
 
 static control_cmd_info_t configuration_servicer_resid_cmd_map[] =

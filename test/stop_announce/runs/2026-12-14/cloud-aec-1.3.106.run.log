@@ -1,0 +1,174 @@
+warm setup: erase the saved filter, reboot, and play until the XMOS saves one
+  forget AEC filter
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  cond_a: played 12.4 of 12.4 s
+  cond_a: played 12.4 of 12.4 s
+  filter saved (1 this boot)
+--- round 1 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  ** detected 'Stop' (average 0.53, max 0.78)
+  stop_a (armed): played 3.4 of 17.1 s, STOPPED
+  cond_a: played 12.4 of 12.4 s
+  stop_b (armed): played 16.7 of 16.8 s
+  volume 0.80
+  ** detected 'Stop' (average 0.58, max 0.82)
+  stop_c (armed): played 3.8 of 16.6 s, STOPPED
+  cond_b: played 10.8 of 10.9 s
+  volume 0.50
+  stop_a (armed): played 17.0 of 17.1 s
+  cond_a: played 12.4 of 12.4 s
+  volume 1.00
+  cond_b: played 10.8 of 10.9 s
+  ** detected 'Stop' (average 0.50, max 0.74)
+  stop_b (armed): played 4.4 of 16.8 s, STOPPED
+  volume 0.50
+  cond_a: played 12.4 of 12.4 s
+--- round 2 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  stop_c (armed): played 16.6 of 16.6 s
+  cond_a: played 12.3 of 12.4 s
+  stop_a (armed): played 17.0 of 17.1 s
+  volume 0.80
+  ** detected 'Stop' (average 0.61, max 0.86)
+  stop_b (armed): played 7.4 of 16.8 s, STOPPED
+  cond_b: played 10.9 of 10.9 s
+  volume 0.50
+  stop_c (armed): played 16.4 of 16.6 s
+  cond_a: played 12.3 of 12.4 s
+  volume 1.00
+  cond_b: played 10.8 of 10.9 s
+  ** detected 'Stop' (average 0.55, max 0.90)
+  stop_a (armed): played 16.5 of 17.1 s
+  volume 0.50
+  cond_a: played 12.3 of 12.4 s
+--- round 3 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  stop_b (armed): played 16.8 of 16.8 s
+  cond_a: played 12.4 of 12.4 s
+  stop_c (armed): played 16.6 of 16.6 s
+  volume 0.80
+  ** detected 'Stop' (average 0.53, max 0.63)
+  stop_a (armed): played 13.4 of 17.1 s, STOPPED
+  cond_b: played 10.8 of 10.9 s
+  volume 0.50
+  stop_b (armed): played 16.7 of 16.8 s
+  cond_a: played 12.4 of 12.4 s
+  volume 1.00
+  cond_b: played 10.9 of 10.9 s
+  ** detected 'Stop' (average 0.53, max 0.63)
+  stop_c (armed): played 3.9 of 16.6 s, STOPPED
+  volume 0.50
+  cond_a: played 12.4 of 12.4 s
+--- round 4 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  stop_a (armed): played 17.1 of 17.1 s
+  cond_a: played 12.3 of 12.4 s
+  stop_b (armed): played 16.7 of 16.8 s
+  volume 0.80
+  stop_c (armed): played 16.6 of 16.6 s
+  cond_b: played 10.7 of 10.9 s
+  volume 0.50
+  stop_a (armed): played 17.1 of 17.1 s
+  cond_a: played 12.3 of 12.4 s
+  volume 1.00
+  cond_b: played 10.8 of 10.9 s
+  stop_b (armed): played 16.8 of 16.8 s
+  volume 0.50
+  cond_a: played 12.3 of 12.4 s
+--- round 5 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  stop_c (armed): played 16.6 of 16.6 s
+  cond_a: played 12.4 of 12.4 s
+  stop_a (armed): played 17.1 of 17.1 s
+  volume 0.80
+  stop_b (armed): played 16.7 of 16.8 s
+  cond_b: played 10.8 of 10.9 s
+  volume 0.50
+  stop_c (armed): played 16.5 of 16.6 s
+  cond_a: played 12.3 of 12.4 s
+  volume 1.00
+  cond_b: played 10.8 of 10.9 s
+  stop_a (armed): played 17.0 of 17.1 s
+  volume 0.50
+  cond_a: played 12.3 of 12.4 s
+--- round 6 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  stop_b (armed): played 16.8 of 16.8 s
+  cond_a: played 12.3 of 12.4 s
+  stop_c (armed): played 16.6 of 16.6 s
+  volume 0.80
+  ** detected 'Stop' (average 0.55, max 0.80)
+  stop_a (armed): played 3.3 of 17.1 s, STOPPED
+  cond_b: played 10.9 of 10.9 s
+  volume 0.50
+  stop_b (armed): played 16.8 of 16.8 s
+  cond_a: played 12.4 of 12.4 s
+  volume 1.00
+  cond_b: played 10.8 of 10.9 s
+  stop_c (armed): played 16.6 of 16.6 s
+  volume 0.50
+  cond_a: played 12.3 of 12.4 s
+--- round 7 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  ** detected 'Stop' (average 0.64, max 1.00)
+  stop_a (armed): played 8.1 of 17.1 s, STOPPED
+  cond_a: played 12.3 of 12.4 s
+  stop_b (armed): played 16.6 of 16.8 s
+  volume 0.80
+  ** detected 'Stop' (average 0.51, max 0.74)
+  stop_c (armed): played 3.8 of 16.6 s, STOPPED
+  cond_b: played 10.8 of 10.9 s
+  volume 0.50
+  stop_a (armed): played 17.0 of 17.1 s
+  cond_a: played 12.4 of 12.4 s
+  volume 1.00
+  cond_b: played 10.8 of 10.9 s
+  ** detected 'Stop' (average 0.63, max 0.90)
+  stop_b (armed): played 7.5 of 16.8 s, STOPPED
+  volume 0.50
+  cond_a: played 12.3 of 12.4 s
+--- round 8 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  stop_c (armed): played 16.6 of 16.6 s
+  cond_a: played 12.3 of 12.4 s
+  stop_a (armed): played 17.0 of 17.1 s
+  volume 0.80
+  ** detected 'Stop' (average 0.53, max 0.65)
+  stop_b (armed): played 4.3 of 16.8 s, STOPPED
+  cond_b: played 10.8 of 10.9 s
+  volume 0.50
+  stop_c (armed): played 16.6 of 16.6 s
+  cond_a: played 12.4 of 12.4 s
+  volume 1.00
+  cond_b: played 10.9 of 10.9 s
+  ** detected 'Stop' (average 0.52, max 0.80)
+  stop_a (armed): played 3.3 of 17.1 s, STOPPED
+  volume 0.50
+  cond_a: played 12.4 of 12.4 s

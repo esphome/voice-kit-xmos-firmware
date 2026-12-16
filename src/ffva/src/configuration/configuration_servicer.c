@@ -16,11 +16,13 @@
 #include "configuration_servicer.h"
 #include "configuration_common.h"
 #include "platform/driver_instances.h"
+#include "audio_pipeline.h"
 
 static uint8_t vnr_value = 0;
 
 static enum e_pipeline_processing_stages channel_0_stage = PIPELINE_STAGE_AGC;
 static enum e_pipeline_processing_stages channel_1_stage = PIPELINE_STAGE_AEC;
+static float aec_ref_gain = 1.0f;
 
 #if ON_TILE(FLASH_TILE_NO)
 
@@ -150,6 +152,12 @@ control_ret_t configuration_servicer_read_cmd(control_resource_info_t *res_info,
             payload[1] = channel_1_stage;
         }
         break;
+        case CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN:
+        {
+            payload[0] = 0;
+            memcpy(&payload[1], &aec_ref_gain, sizeof(aec_ref_gain));
+        }
+        break;
 #if ON_TILE(FLASH_TILE_NO)
         case CONFIGURATION_SERVICER_RESID_FLASH_STATUS:
         {
@@ -193,6 +201,24 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
             if (payload_len == 1)
             {
                 channel_1_stage = payload[0];
+            }
+        }
+        break;
+        case CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN:
+        {
+            if (payload_len == sizeof(float))
+            {
+                float gain;
+                memcpy(&gain, payload, sizeof(gain));
+                if (gain >= 0.0f && gain <= 127.0f)  /* false for NaN */
+                {
+                    aec_ref_gain = gain;
+                    audio_pipeline_set_aec_ref_gain(gain);
+                }
+                else
+                {
+                    ret = CONTROL_DATA_LENGTH_ERROR;
+                }
             }
         }
         break;

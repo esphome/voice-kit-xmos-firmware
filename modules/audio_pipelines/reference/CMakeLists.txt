@@ -16,6 +16,13 @@ target_include_directories(fixed_delay_aec_ic_ns_agc_2mic_2ref
         ${CMAKE_CURRENT_LIST_DIR}
         ${CMAKE_CURRENT_LIST_DIR}/fixed_delay
 )
+# -DFFVA_MEASURE_AEC=ON: measurement build (see APP_VERSION_PATCH). PIPELINE_STAGE_NONE
+# outputs the AEC's mic 0 input, its mic 0 output and both references, packed two
+# 16-bit signals per channel (see measure_pack() in fixed_delay/audio_pipeline_t1.c).
+option(FFVA_MEASURE_AEC "Output packed AEC input, output and references on stage NONE" OFF)
+if(FFVA_MEASURE_AEC)
+    target_compile_definitions(fixed_delay_aec_ic_ns_agc_2mic_2ref INTERFACE FFVA_MEASURE_AEC=1 APP_VERSION_PATCH=105)
+endif()
 target_link_libraries(fixed_delay_aec_ic_ns_agc_2mic_2ref
     INTERFACE
         core::general

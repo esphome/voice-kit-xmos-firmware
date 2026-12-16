@@ -17,6 +17,9 @@
 #define APP_VERSION_MINOR   4
 #endif
 #ifndef APP_VERSION_PATCH
+/* The measurement build (FFVA_MEASURE_AEC) sets the patch version to 105 from CMake,
+ * so this file has one define.
+ * ESPHome's voice_kit sends the AEC reference gain to 1.3.104 and later. */
 #define APP_VERSION_PATCH   0
 #endif
 
@@ -30,6 +33,7 @@
 #define appconfWW_SAMPLES_PORT         6
 #define appconfAUDIOPIPELINE_PORT      7
 #define appconfI2S_OUTPUT_SLAVE_PORT   8
+#define appconfAEC_REF_GAIN_PORT       9
 
 /* Application tile specifiers */
 #include "platform/driver_instances.h"

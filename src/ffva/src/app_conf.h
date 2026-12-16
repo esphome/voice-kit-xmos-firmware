@@ -9,26 +9,18 @@
  * These values can be read by the xvf_dfu host app
  * The xvf_dfu app is used with the FFVA-INT device only
  */
-// should same as FIRMWARE_VERSION
+// should match FIRMWARE_VERSION
 #ifndef APP_VERSION_MAJOR
 #define APP_VERSION_MAJOR   1
 #endif
 #ifndef APP_VERSION_MINOR
-#define APP_VERSION_MINOR   3
+#define APP_VERSION_MINOR   4
 #endif
 #ifndef APP_VERSION_PATCH
-/* Patch versions above 100 are development builds; ESPHome's voice_kit installs one
- * over a stock 1.3.1 and reinstalls 1.3.1 when asked to.
- * 104: AEC reference gain (CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN), so the host
- *      can tell the AEC about volume changes made after the reference tap.
- * 105: the measurement build (FFVA_MEASURE_AEC) of 104: stage NONE carries the packed
- *      AEC input, output and references. CMake sets it, so this file has one define.
- * 120: 104 plus the AGC hold: the AGC doesn't adapt while the speaker plays or on
- *      loud frames that aren't voice, and a limiter takes those frames
- *      (CONFIGURATION_SERVICER_RESID_AGC_MODE).
- * ESPHome's voice_kit sends the reference gain to 1.3.104 and later, so a release
- * numbered above that keeps it. */
-#define APP_VERSION_PATCH   120
+/* The measurement build (FFVA_MEASURE_AEC) sets the patch version to 105 from CMake,
+ * so this file has one define.
+ * ESPHome's voice_kit sends the AEC reference gain to 1.3.104 and later. */
+#define APP_VERSION_PATCH   0
 #endif
 
 /* Intertile port settings */

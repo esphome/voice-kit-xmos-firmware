@@ -420,9 +420,11 @@ void dfu_int_state_machine(void *args)
          * now.
          */
 
+        // Clear the count on take: a leftover count would make every later
+        // request look like a second one, and dfuERROR could never be left.
         uint32_t counter_value = ulTaskNotifyTakeIndexed(
             REQUEST_COUNTER_INDEX,
-            pdFALSE,
+            pdTRUE,
             RTOS_OSAL_NO_WAIT);
 
         if (counter_value != 1) // If it's >1, bad. If it's 0... also bad.

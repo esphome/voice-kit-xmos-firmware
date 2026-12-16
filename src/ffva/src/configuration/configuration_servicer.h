@@ -18,6 +18,10 @@
  * audio_pipeline_agc_status()). */
 #define CONFIGURATION_SERVICER_RESID_AGC_MODE           0x52
 
+// Read only.
+#define CONFIGURATION_SERVICER_RESID_FLASH_STATUS       0x60
+
+// The servicer does not use the command map. The map does not have the flash status command.
 #define NUM_CONFIGURATION_SERVICER_RESID_CMDS           5
 
 static control_cmd_info_t configuration_servicer_resid_cmd_map[] =

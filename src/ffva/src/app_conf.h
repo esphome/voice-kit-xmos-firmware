@@ -20,12 +20,8 @@
 /* Integration build of the open pull requests: AEC reference gain (#13), AGC hold
  * (#14), no flash status register write at start (#15), DFU request counter (#17)
  * and the flash status command (#18). Above 104, so ESPHome's voice_kit sends the
- * reference gain. 131 is the measurement build (FFVA_MEASURE_AEC). */
-#if FFVA_MEASURE_AEC
-#define APP_VERSION_PATCH   131
-#else
+ * reference gain. One define: the CI script reads the version from this line. */
 #define APP_VERSION_PATCH   130
-#endif
 #endif
 
 /* Intertile port settings */

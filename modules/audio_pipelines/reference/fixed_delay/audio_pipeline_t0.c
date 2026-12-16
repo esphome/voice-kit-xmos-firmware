@@ -148,6 +148,15 @@ static void initialize_pipeline_stages(void)
     agc_stage_state.md.aec_corr_factor = AGC_META_DATA_NO_AEC;
 }
 
+void audio_pipeline_set_aec_ref_gain(float gain)
+{
+    /* Q8.24 for the AEC's tile, which applies it (audio_pipeline_t1.c) */
+    if (!(gain >= 0.0f)) gain = 0.0f;  /* also catches NaN */
+    if (gain > 127.0f) gain = 127.0f;
+    int32_t gain_q24 = (int32_t)(gain * 16777216.0f + 0.5f);
+    rtos_intertile_tx(intertile_ctx, appconfAEC_REF_GAIN_PORT, &gain_q24, sizeof(gain_q24));
+}
+
 void audio_pipeline_init(
     void *input_app_data,
     void *output_app_data)

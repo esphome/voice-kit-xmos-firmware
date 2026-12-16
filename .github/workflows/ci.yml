@@ -116,7 +116,30 @@ jobs:
           zip -r --symlinks $RELEASE_SOURCES_DIR/${{ needs.event_configuration.outputs.src_artifact_name }}.zip .
 
       - name: Upload sources
-        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5  # v3.2.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: ${{ needs.event_configuration.outputs.src_artifact_name }}
           path: ${{ env.RELEASE_SOURCES_DIR }}
+
+  release_assets:
+    name: Attach firmware to the release
+    needs: [event_configuration, build_apps]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download firmware
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name "${{ needs.event_configuration.outputs.examples_artifact_name }}" --dir dist
+
+      # The release of the tag must exist. A release that is made on GitHub
+      # with a new tag creates the tag, and the tag starts this workflow.
+      - name: Attach firmware
+        run: |
+          upgrade=(dist/ffva_v*_upgrade.bin)
+          gh release upload "$GITHUB_REF_NAME" "${upgrade[0]}" "${upgrade[0]%_upgrade.bin}.xe" --clobber

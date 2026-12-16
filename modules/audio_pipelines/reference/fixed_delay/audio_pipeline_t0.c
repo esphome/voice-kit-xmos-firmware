@@ -145,6 +145,14 @@ static volatile float agc_gain_now = 0.0f;
 static volatile uint32_t agc_held_frames = 0;
 static volatile int agc_reset_requested = 0;
 
+/* Host settings (see audio_pipeline_set_agc_min_gain(), audio_pipeline_set_agc_adapt()
+ * and audio_pipeline_set_agc_gain()). Written by the device control task, read by
+ * stage_agc(). */
+static volatile float agc_min_gain = 0.0f;
+static volatile uint8_t agc_adapt = 1;
+static volatile float agc_gain_request = 0.0f;
+static volatile int agc_gain_requested = 0;
+
 static void stage_agc(frame_data_t *frame_data)
 {
 #if appconfAUDIO_PIPELINE_SKIP_AGC
@@ -164,6 +172,18 @@ static void stage_agc(frame_data_t *frame_data)
     agc_stage_state.md.aec_corr_factor = frame_data->aec_corr_factor;
 
     agc_config_t *cfg = &agc_stage_state.state.config;
+    /* Each frame, so a reset keeps the settings */
+    cfg->adapt = agc_adapt;
+    cfg->min_gain = f32_to_float_s32(agc_min_gain);
+    if (agc_gain_requested) {
+        /* Clear the flag before the read: a later write then counts for the next frame */
+        agc_gain_requested = 0;
+        cfg->gain = f32_to_float_s32(agc_gain_request);
+    }
+    /* lib_agc applies min_gain only on a frame where it adapts */
+    if (float_s32_gt(cfg->min_gain, cfg->gain)) {
+        cfg->gain = cfg->min_gain;
+    }
     const float_s32_t gain = cfg->gain;
     int hold = 0;
 
@@ -222,6 +242,22 @@ void audio_pipeline_set_agc_mode(uint8_t mode)
 void audio_pipeline_agc_reset(void)
 {
     agc_reset_requested = 1;
+}
+
+void audio_pipeline_set_agc_min_gain(float gain)
+{
+    agc_min_gain = gain;
+}
+
+void audio_pipeline_set_agc_adapt(uint8_t adapt)
+{
+    agc_adapt = adapt ? 1 : 0;
+}
+
+void audio_pipeline_set_agc_gain(float gain)
+{
+    agc_gain_request = gain;
+    agc_gain_requested = 1;
 }
 
 void audio_pipeline_agc_status(uint8_t status[16])

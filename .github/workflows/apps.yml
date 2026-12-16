@@ -57,6 +57,15 @@ jobs:
         run: |
           cat dist/summary.md >> "$GITHUB_STEP_SUMMARY"
 
+      # The boot ROM and the loader start the upgrade image from a flash model
+      # in the simulator. A failure stops the job before the upload.
+      - name: Boot test in the simulator
+        run: |
+          status=0
+          test/boot_sim/run.sh || status=$?
+          cat build/boot_sim/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
       - name: Determine artifact name
         run: |
           if [ ! -z "${{ inputs.examples_artifact_name }}" ]; then

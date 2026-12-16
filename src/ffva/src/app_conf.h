@@ -9,7 +9,7 @@
  * These values can be read by the xvf_dfu host app
  * The xvf_dfu app is used with the FFVA-INT device only
  */
-// should same as FIRMWARE_VERSION
+// should match FIRMWARE_VERSION
 #ifndef APP_VERSION_MAJOR
 #define APP_VERSION_MAJOR   1
 #endif

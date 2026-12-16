@@ -9,7 +9,10 @@
 
 #define CONFIGURATION_SERVICER_RESID_CHANNEL_0_STAGE    0x30
 #define CONFIGURATION_SERVICER_RESID_CHANNEL_1_STAGE    0x40
+// Read only.
+#define CONFIGURATION_SERVICER_RESID_FLASH_STATUS       0x60
 
+// The servicer does not use the command map. The map does not have the flash status command.
 #define NUM_CONFIGURATION_SERVICER_RESID_CMDS           3
 
 static control_cmd_info_t configuration_servicer_resid_cmd_map[] =

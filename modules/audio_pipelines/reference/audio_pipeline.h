@@ -26,4 +26,15 @@ int audio_pipeline_output(
         size_t ch_count,
         size_t frame_count);
 
+/**
+ * Sets the gain between the AEC reference and what the speaker plays, such as the
+ * DAC's digital volume, which is applied after the reference is tapped. The AEC
+ * reference is scaled by it (with saturation, like the DAC's own clipping), so the
+ * echo canceller doesn't have to re-converge when the volume changes. 0 while the
+ * DAC is muted; 1 (the default) leaves the reference as received.
+ *
+ * Call it on the device control tile; it takes effect on the AEC's tile.
+ */
+void audio_pipeline_set_aec_ref_gain(float gain);
+
 #endif /* AUDIO_PIPELINE_H_ */

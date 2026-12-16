@@ -1,0 +1,12 @@
+{
+  "host": "192.168.68.100",
+  "out": "runs/2026-12-14/real-stop-veto-1s",
+  "stimuli": "stimuli-cloud",
+  "voice": "tts_cache/en-US-JennyNeural/74a906222ff8cb1a.wav",
+  "volume": "0.5",
+  "repeats": "3",
+  "cases": "['plain', 'after', 'inside']",
+  "veto": "on",
+  "http_port": "8768",
+  "started": "2026-12-14 15:46:08"
+}

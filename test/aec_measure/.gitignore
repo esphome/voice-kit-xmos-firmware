@@ -1,0 +1,9 @@
+# Regenerate with make_stimuli.py. The music clips are cut from commercial recordings.
+stimuli/
+# Captures and per-case output. Findings, summaries and the overview plots are kept.
+runs/**/*.wav
+runs/**/*.json
+runs/**/*.png
+!runs/**/compare.png
+!runs/**/warmstart.png
+runs/*-smoke/

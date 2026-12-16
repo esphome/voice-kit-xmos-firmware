@@ -1,0 +1,17 @@
+{
+  "firmware": "1.3.106 + veto",
+  "stimuli": "stimuli-cloud",
+  "veto": "on",
+  "host": "192.168.68.100",
+  "rounds": 8,
+  "cases": [
+    "cold",
+    "steady",
+    "up",
+    "down",
+    "max"
+  ],
+  "base_volume": 0.5,
+  "up_clicks": 6,
+  "started": "2026-12-14 15:13:34"
+}

@@ -15,10 +15,10 @@
 
 /* Library headers */
 #include "generic_pipeline.h"
-#include "aec_api.h"
-#include "agc_api.h"
-#include "ic_api.h"
-#include "ns_api.h"
+#include "aec.h"
+#include "agc.h"
+#include "ic.h"
+#include "ns.h"
 #include "vnr_features_api.h"
 #include "vnr_inference_api.h"
 
@@ -87,14 +87,25 @@ static void stage_vnr_and_ic(frame_data_t *frame_data)
               frame_data->samples[1],
               ic_output);
 
-    vnr_pred_state_t *vnr_pred_state = &vnr_pred_stage_state.vnr_pred_state;
-    ic_calc_vnr_pred(&ic_stage_state.state, &vnr_pred_state->input_vnr_pred, &vnr_pred_state->output_vnr_pred);
-    configuration_push_vnr_value((int)(float_s32_to_float(vnr_pred_state->output_vnr_pred) * 100));
+    /* The IC keeps the smoothed VNR of its input for its own adaption */
+    float_s32_t input_vnr_pred;
+    ic_calc_vnr_pred(&ic_stage_state.state, &input_vnr_pred);
+
+    /* The AGC and the VNR command of the host use the smoothed VNR of the IC
+     * output. ic_filter() left the spectrum of the output in Error_bfp. */
+    bfp_s32_t feature_patch;
+    int32_t feature_patch_data[VNR_PATCH_WIDTH * VNR_MEL_FILTERS];
+    float_s32_t ie_output;
+    vnr_extract_features(&vnr_pred_stage_state.feature_state, &feature_patch, feature_patch_data, &ic_stage_state.state.Error_bfp[0]);
+    vnr_inference(&ie_output, &feature_patch);
+    vnr_pred_stage_state.output_vnr_pred = float_s32_ema(vnr_pred_stage_state.output_vnr_pred, ie_output, ic_stage_state.state.vnr_pred_state.pred_alpha_q30);
+    configuration_push_vnr_value((int)(float_s32_to_f32(vnr_pred_stage_state.output_vnr_pred) * 100));
 
     float_s32_t agc_vnr_threshold = f32_to_float_s32(VNR_AGC_THRESHOLD);
-    frame_data->vnr_pred_flag = float_s32_gt(vnr_pred_stage_state.vnr_pred_state.output_vnr_pred, agc_vnr_threshold);
+    frame_data->vnr_pred_flag = float_s32_gt(vnr_pred_stage_state.output_vnr_pred, agc_vnr_threshold);
+    frame_data->vnr_pred = vnr_pred_stage_state.output_vnr_pred;
 
-    ic_adapt(&ic_stage_state.state, vnr_pred_stage_state.vnr_pred_state.input_vnr_pred);
+    ic_adapt(&ic_stage_state.state);
 
     /* Intentionally ignoring comms ch from here on out */
     memcpy(frame_data->samples[0], ic_output, appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
@@ -159,16 +170,17 @@ static void stage_agc(frame_data_t *frame_data)
         agc_far_frames = 0;
     }
 
-    agc_stage_state.md.vnr_flag = frame_data->vnr_pred_flag;
+    agc_stage_state.md.vnr_flag = frame_data->vnr_pred;
     agc_stage_state.md.aec_ref_power = frame_data->max_ref_energy;
     agc_stage_state.md.aec_corr_factor = frame_data->aec_corr_factor;
+    agc_stage_state.md.ref_active_flag = frame_data->ref_active_flag;
 
     agc_config_t *cfg = &agc_stage_state.state.config;
     const float_s32_t gain = cfg->gain;
     int hold = 0;
 
     if (agc_hold_mode) {
-        if (float_s32_to_float(frame_data->max_ref_energy) > AGC_FAR_ENERGY_MIN) {
+        if (float_s32_to_f32(frame_data->max_ref_energy) > AGC_FAR_ENERGY_MIN) {
             agc_far_frames = AGC_FAR_HANGOVER_FRAMES;
         } else if (agc_far_frames > 0) {
             --agc_far_frames;
@@ -176,10 +188,10 @@ static void stage_agc(frame_data_t *frame_data)
 
         bfp_s32_t in;
         bfp_s32_init(&in, frame_data->samples[0], -31, appconfAUDIO_PIPELINE_FRAME_ADVANCE, 1);
-        const float hi = float_s32_to_float(float_s32_abs(bfp_s32_max(&in)));
-        const float lo = float_s32_to_float(float_s32_abs(bfp_s32_min(&in)));
-        const float peak = (hi > lo ? hi : lo) * float_s32_to_float(gain);
-        const float upper = float_s32_to_float(cfg->upper_threshold);
+        const float hi = float_s32_to_f32(float_s32_abs(bfp_s32_max(&in)));
+        const float lo = float_s32_to_f32(float_s32_abs(bfp_s32_min(&in)));
+        const float peak = (hi > lo ? hi : lo) * float_s32_to_f32(gain);
+        const float upper = float_s32_to_f32(cfg->upper_threshold);
 
         agc_limiter *= AGC_LIMITER_RELEASE;
         if (agc_limiter > 1.0f) {
@@ -201,7 +213,7 @@ static void stage_agc(frame_data_t *frame_data)
         /* Scale only: no adaptation, at the AGC's gain times the limiter's */
         const int adapt = cfg->adapt;
         cfg->adapt = 0;
-        cfg->gain = f32_to_float_s32(float_s32_to_float(gain) * agc_limiter);
+        cfg->gain = f32_to_float_s32(float_s32_to_f32(gain) * agc_limiter);
         agc_process_frame(&agc_stage_state.state, agc_output, frame_data->samples[0], &agc_stage_state.md);
         cfg->gain = gain;
         cfg->adapt = adapt;
@@ -209,7 +221,7 @@ static void stage_agc(frame_data_t *frame_data)
     } else {
         agc_process_frame(&agc_stage_state.state, agc_output, frame_data->samples[0], &agc_stage_state.md);
     }
-    agc_gain_now = float_s32_to_float(cfg->gain);
+    agc_gain_now = float_s32_to_f32(cfg->gain);
     memcpy(frame_data->samples, agc_output, appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
 #endif
 }
@@ -242,9 +254,11 @@ static void initialize_pipeline_stages(void)
 
     ns_init(&ns_stage_state.state);
 
+    vnr_feature_state_init(&vnr_pred_stage_state.feature_state);
+    vnr_pred_stage_state.output_vnr_pred = f32_to_float_s32(IC_INIT_INPUT_VNR_PRED);
+
     agc_init(&agc_stage_state.state, &AGC_PROFILE_ASR);
-    agc_stage_state.md.aec_ref_power = AGC_META_DATA_NO_AEC;
-    agc_stage_state.md.aec_corr_factor = AGC_META_DATA_NO_AEC;
+    agc_stage_state.md = agc_meta_data_init();
 }
 
 void audio_pipeline_set_aec_ref_gain(float gain)

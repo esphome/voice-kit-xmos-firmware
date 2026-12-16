@@ -191,18 +191,18 @@ static void stage_aec(frame_data_t *frame_data)
 #endif
     scale_reference(frame_data);
 
-    aec_process_frame_1thread(
-            &aec_state.aec_main_state,
-            &aec_state.aec_shadow_state,
+    aec_process_frame(
+            &aec_state.aec_state,
             stage1_output,
             NULL,
             frame_data->samples,
-            frame_data->aec_reference_audio_samples);
+            frame_data->aec_reference_audio_samples,
+            &frame_data->ref_active_flag);
 
     frame_data->max_ref_energy = aec_calc_max_input_energy(
                                     frame_data->aec_reference_audio_samples,
-                                    aec_state.aec_main_state.shared_state->num_x_channels);
-    frame_data->aec_corr_factor = aec_calc_corr_factor(&aec_state.aec_main_state, 0);
+                                    aec_state.aec_state.shared_state.num_x_channels);
+    frame_data->aec_corr_factor = aec_calc_corr_factor(&aec_state.aec_state.main_state, 0);
 #if FFVA_MEASURE_AEC
     measure_pack(frame_data, mic0_in, stage1_output[0]);
 #endif
@@ -218,15 +218,13 @@ static void initialize_pipeline_stages(void)
     configASSERT(delay_buf_state.delay_buf);
 #endif
 
-    aec_init(&aec_state.aec_main_state,
-             &aec_state.aec_shadow_state,
-             &aec_state.aec_shared_state,
-             &aec_state.aec_main_memory_pool[0],
-             &aec_state.aec_shadow_memory_pool[0],
+    /* One thread: the AEC runs in the FreeRTOS task of its pipeline stage */
+    aec_init(&aec_state.aec_state,
              AEC_MAX_Y_CHANNELS,
              AEC_MAX_X_CHANNELS,
              AEC_MAIN_FILTER_PHASES,
-             AEC_SHADOW_FILTER_PHASES);
+             AEC_SHADOW_FILTER_PHASES,
+             &aec_tdist_chans2_threads1);
 }
 
 void audio_pipeline_init(

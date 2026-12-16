@@ -23,9 +23,12 @@
  *      can tell the AEC about volume changes made after the reference tap.
  * 105: the measurement build (FFVA_MEASURE_AEC) of 104: stage NONE carries the packed
  *      AEC input, output and references. CMake sets it, so this file has one define.
+ * 120: 104 plus the AGC hold: the AGC doesn't adapt while the speaker plays or on
+ *      loud frames that aren't voice, and a limiter takes those frames
+ *      (CONFIGURATION_SERVICER_RESID_AGC_MODE).
  * ESPHome's voice_kit sends the reference gain to 1.3.104 and later, so a release
  * numbered above that keeps it. */
-#define APP_VERSION_PATCH   104
+#define APP_VERSION_PATCH   120
 #endif
 
 /* Intertile port settings */

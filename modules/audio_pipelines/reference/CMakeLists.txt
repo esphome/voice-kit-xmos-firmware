@@ -21,7 +21,7 @@ target_include_directories(fixed_delay_aec_ic_ns_agc_2mic_2ref
 # 16-bit signals per channel (see measure_pack() in fixed_delay/audio_pipeline_t1.c).
 option(FFVA_MEASURE_AEC "Output packed AEC input, output and references on stage NONE" OFF)
 if(FFVA_MEASURE_AEC)
-    target_compile_definitions(fixed_delay_aec_ic_ns_agc_2mic_2ref INTERFACE FFVA_MEASURE_AEC=1)
+    target_compile_definitions(fixed_delay_aec_ic_ns_agc_2mic_2ref INTERFACE FFVA_MEASURE_AEC=1 APP_VERSION_PATCH=105)
 endif()
 target_link_libraries(fixed_delay_aec_ic_ns_agc_2mic_2ref
     INTERFACE

@@ -22,14 +22,10 @@
  * 104: AEC reference gain (CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN), so the host
  *      can tell the AEC about volume changes made after the reference tap.
  * 105: the measurement build (FFVA_MEASURE_AEC) of 104: stage NONE carries the packed
- *      AEC input, output and references.
+ *      AEC input, output and references. CMake sets it, so this file has one define.
  * ESPHome's voice_kit sends the reference gain to 1.3.104 and later, so a release
  * numbered above that keeps it. */
-#if FFVA_MEASURE_AEC
-#define APP_VERSION_PATCH   105
-#else
 #define APP_VERSION_PATCH   104
-#endif
 #endif
 
 /* Intertile port settings */

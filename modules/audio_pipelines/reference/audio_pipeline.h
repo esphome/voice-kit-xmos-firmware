@@ -48,9 +48,21 @@ void audio_pipeline_set_agc_mode(uint8_t mode);
 
 /**
  * Puts the AGC back as at boot (lib_agc's ASR profile: gain 500), from its next
- * frame. For tests, so each run starts from the same AGC state.
+ * frame. For tests, so each run starts from the same AGC state. The loss control
+ * setting stays.
  */
 void audio_pipeline_agc_reset(void);
+
+/**
+ * AGC loss control, lib_agc's residual echo suppressor. With 1, the AGC scales its
+ * output down while the speaker plays and nobody speaks (-33 dB) and in silence
+ * (-20 dB), and it raises its gain only on near-end speech without playback. It
+ * can cut the start of speech during playback, and the wake word model was not
+ * trained on its output: turn it on for a session only. 0 (the default) is off.
+ *
+ * Call it on tile 0, where the AGC runs (as is the device control tile).
+ */
+void audio_pipeline_set_agc_loss_control(uint8_t enabled);
 
 /**
  * AGC status, 16 bytes:

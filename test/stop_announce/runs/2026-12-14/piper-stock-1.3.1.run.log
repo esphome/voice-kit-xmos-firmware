@@ -1,0 +1,41 @@
+  start wake words
+--- round 1 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  stop_a (armed): played 15.8 of 15.9 s
+  cond_a: played 10.8 of 10.9 s
+  stop_b (armed): played 14.9 of 15.0 s
+  volume 0.80
+  stop_c (armed): played 14.8 of 14.8 s
+  cond_b: played 9.3 of 9.4 s
+  volume 0.50
+  stop_a (armed): played 15.8 of 15.9 s
+  cond_a: played 10.8 of 10.9 s
+  volume 1.00
+  cond_b: played 9.3 of 9.4 s
+  stop_b (armed): played 15.0 of 15.0 s
+  volume 0.50
+  cond_a: played 10.8 of 10.9 s
+--- round 2 ---
+  restart
+  reconnected
+  start wake words
+  volume 0.50
+  stop_c (armed): played 14.8 of 14.8 s
+  cond_a: played 10.8 of 10.9 s
+  stop_a (armed): played 15.8 of 15.9 s
+  volume 0.80
+  stop_b (armed): played 15.0 of 15.0 s
+  cond_b: played 9.4 of 9.4 s
+  volume 0.50
+  stop_c (armed): played 14.7 of 14.8 s
+  cond_a: played 10.8 of 10.9 s
+  volume 1.00
+  cond_b: played 9.4 of 9.4 s
+  ** 'Stop' vetoed by the VAD
+  ** 'Stop' vetoed by the VAD
+  ** 'Stop' vetoed by the VAD
+  stop_a (armed): played 15.8 of 15.9 s
+  volume 0.50

@@ -1,0 +1,118 @@
+    0.037 ## start wake words
+    0.039 [W][micro_wake_word:598]: Wake word detection is already running
+    1.040 ## volume 0.50
+    2.163 [D][esp-idf:000][md_reader]: D (195653) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+    2.169 [D][esp-idf:000][md_reader]: I (195655) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/cond_a.flac (FLAC)
+    2.202 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+    2.281 [D][ring_buffer:041]: Created ring buffer with size 9600
+    2.300 [D][speaker_mixer:369]: Starting
+    5.934 [D][esp-idf:000][md_reader]: D (199423) micro_decoder.audio_reader: HTTP read complete
+    5.938 [D][esp-idf:000][md_reader]: D (199425) micro_decoder.decoder_source: Reader finished
+   14.550 [D][esp-idf:000][md_decoder]: D (208040) micro_decoder.decoder_source: Decode finished
+   14.567 [D][speaker_source_media_player:304]: State changed to IDLE
+   15.114 [D][speaker_mixer:387]: Stopped
+   15.195 [D][loopback:096]: Reference output: 397 partial writes, 0 zero writes, max 57600 bytes ahead
+   15.222 [D][esp-idf:000][md_reader]: D (208711) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   15.225 [D][esp-idf:000][md_reader]: I (208715) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/cond_a.flac (FLAC)
+   15.261 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   15.345 [D][ring_buffer:041]: Created ring buffer with size 9600
+   15.358 [D][speaker_mixer:369]: Starting
+   19.092 [D][esp-idf:000][md_reader]: D (212581) micro_decoder.audio_reader: HTTP read complete
+   19.094 [D][esp-idf:000][md_reader]: D (212584) micro_decoder.decoder_source: Reader finished
+   19.377 ## person says stop (74a906222ff8cb1a.wav)
+   20.496 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.60 and max probability is 0.96
+   20.593 [W][component:446]: speaker_source.media_player took a long time for an operation (94 ms), max is 50 ms
+   20.595 [D][speaker_source_media_player:304]: State changed to IDLE
+   21.172 [D][speaker_mixer:387]: Stopped
+   21.253 [D][loopback:096]: Reference output: 107 partial writes, 0 zero writes, max 57600 bytes ahead
+   24.071 [D][esp-idf:000][md_reader]: D (217559) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   24.075 [D][esp-idf:000][md_reader]: I (217564) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/stop_a.flac (FLAC)
+   24.116 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   24.194 [D][ring_buffer:041]: Created ring buffer with size 9600
+   24.213 [D][speaker_mixer:369]: Starting
+   27.190 [D][micro_wake_word:096][mww]: Matched 'Stop' in playback
+   30.213 ## person says stop (74a906222ff8cb1a.wav)
+   31.113 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.59 and max probability is 0.96
+   31.201 [D][speaker_source_media_player:304]: State changed to IDLE
+   31.765 [D][speaker_mixer:387]: Stopped
+   31.863 [D][loopback:096]: Reference output: 142 partial writes, 0 zero writes, max 57600 bytes ahead
+   34.631 [D][esp-idf:000][md_reader]: D (228118) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   34.634 [D][esp-idf:000][md_reader]: I (228123) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/stop_b.flac (FLAC)
+   34.682 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   34.753 [D][ring_buffer:041]: Created ring buffer with size 9600
+   34.774 [D][speaker_mixer:369]: Starting
+   38.759 [D][micro_wake_word:096][mww]: Matched 'Stop' in playback
+   38.773 ## person says stop (74a906222ff8cb1a.wav)
+   39.674 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.61 and max probability is 0.97
+   39.718 [D][speaker_source_media_player:304]: State changed to IDLE
+   40.295 [D][speaker_mixer:387]: Stopped
+   40.375 [D][loopback:096]: Reference output: 103 partial writes, 0 zero writes, max 57600 bytes ahead
+   43.224 [D][esp-idf:000][md_reader]: D (236713) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   43.231 [D][esp-idf:000][md_reader]: I (236714) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/cond_a.flac (FLAC)
+   43.232 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   43.233 [D][ring_buffer:041]: Created ring buffer with size 9600
+   43.251 [D][speaker_mixer:369]: Starting
+   46.895 [D][esp-idf:000][md_reader]: D (240381) micro_decoder.audio_reader: HTTP read complete
+   46.899 [D][esp-idf:000][md_reader]: D (240384) micro_decoder.decoder_source: Reader finished
+   47.333 ## person says stop (74a906222ff8cb1a.wav)
+   48.315 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.53 and max probability is 0.84
+   48.392 [D][speaker_source_media_player:304]: State changed to IDLE
+   48.954 [D][speaker_mixer:387]: Stopped
+   49.051 [D][loopback:096]: Reference output: 134 partial writes, 0 zero writes, max 57600 bytes ahead
+   51.823 [D][esp-idf:000][md_reader]: D (245313) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   51.830 [D][esp-idf:000][md_reader]: I (245315) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/stop_a.flac (FLAC)
+   51.860 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   51.943 [D][ring_buffer:041]: Created ring buffer with size 9600
+   51.963 [D][speaker_mixer:369]: Starting
+   54.945 [D][micro_wake_word:096][mww]: Matched 'Stop' in playback
+   57.961 ## person says stop (74a906222ff8cb1a.wav)
+   58.880 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.66 and max probability is 0.98
+   58.951 [D][speaker_source_media_player:304]: State changed to IDLE
+   59.513 [D][speaker_mixer:387]: Stopped
+   59.614 [D][loopback:096]: Reference output: 273 partial writes, 0 zero writes, max 61440 bytes ahead
+   62.375 [D][esp-idf:000][md_reader]: D (255863) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   62.379 [D][esp-idf:000][md_reader]: I (255864) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/stop_b.flac (FLAC)
+   62.379 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   62.379 [D][ring_buffer:041]: Created ring buffer with size 9600
+   62.397 [D][speaker_mixer:369]: Starting
+   66.358 [D][micro_wake_word:096][mww]: Matched 'Stop' in playback
+   66.480 ## person says stop (74a906222ff8cb1a.wav)
+   67.450 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.53 and max probability is 0.80
+   67.532 [D][speaker_source_media_player:304]: State changed to IDLE
+   68.094 [D][speaker_mixer:387]: Stopped
+   68.192 [D][loopback:096]: Reference output: 160 partial writes, 0 zero writes, max 57600 bytes ahead
+   70.963 [D][esp-idf:000][md_reader]: D (264447) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   70.969 [D][esp-idf:000][md_reader]: I (264452) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/cond_a.flac (FLAC)
+   70.997 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   71.078 [D][ring_buffer:041]: Created ring buffer with size 9600
+   71.097 [D][speaker_mixer:369]: Starting
+   74.744 [D][esp-idf:000][md_reader]: D (268221) micro_decoder.audio_reader: HTTP read complete
+   74.746 [D][esp-idf:000][md_reader]: D (268223) micro_decoder.decoder_source: Reader finished
+   75.098 ## person says stop (74a906222ff8cb1a.wav)
+   76.088 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.55 and max probability is 0.76
+   76.132 [D][speaker_source_media_player:304]: State changed to IDLE
+   76.694 [D][speaker_mixer:387]: Stopped
+   76.791 [D][loopback:096]: Reference output: 102 partial writes, 0 zero writes, max 57600 bytes ahead
+   79.574 [D][esp-idf:000][md_reader]: D (273061) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   79.578 [D][esp-idf:000][md_reader]: I (273061) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/stop_a.flac (FLAC)
+   79.610 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   79.691 [D][ring_buffer:041]: Created ring buffer with size 9600
+   79.708 [D][speaker_mixer:369]: Starting
+   82.679 [D][micro_wake_word:096][mww]: Matched 'Stop' in playback
+   85.642 ## person says stop (74a906222ff8cb1a.wav)
+   86.552 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.61 and max probability is 0.97
+   86.593 [D][speaker_source_media_player:304]: State changed to IDLE
+   87.172 [D][speaker_mixer:387]: Stopped
+   87.254 [D][loopback:096]: Reference output: 140 partial writes, 0 zero writes, max 57600 bytes ahead
+   90.107 [D][esp-idf:000][md_reader]: D (283594) micro_decoder.http_client: Connected: status=200 content-type='audio/flac'
+   90.111 [D][esp-idf:000][md_reader]: I (283594) micro_decoder.audio_reader: Streaming http://192.168.68.75:8768/stop_b.flac (FLAC)
+   90.121 [D][speaker_source_media_player:304]: State changed to ANNOUNCING
+   90.181 [D][ring_buffer:041]: Created ring buffer with size 9600
+   90.183 [D][speaker_mixer:369]: Starting
+   94.151 [D][micro_wake_word:096][mww]: Matched 'Stop' in playback
+   94.220 ## person says stop (74a906222ff8cb1a.wav)
+   95.153 [D][micro_wake_word:566]: Detected 'Stop' with sliding average probability is 0.56 and max probability is 0.87
+   95.216 [D][speaker_source_media_player:304]: State changed to IDLE
+   95.793 [D][speaker_mixer:387]: Stopped
+   95.874 [D][loopback:096]: Reference output: 103 partial writes, 0 zero writes, max 57600 bytes ahead
+   98.707 [D][api.connection:2854]: aioesphomeapi (192.168.68.75): disconnected

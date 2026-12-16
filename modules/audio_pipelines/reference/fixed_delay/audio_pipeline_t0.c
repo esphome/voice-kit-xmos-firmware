@@ -117,6 +117,34 @@ static void stage_ns(frame_data_t *frame_data)
 #endif
 }
 
+/* AGC hold (see audio_pipeline_set_agc_mode()).
+ *
+ * lib_agc's ASR profile adapts on any frame that is voice or would clip, and on no
+ * other frame. So a loud sound, or the VPE's own speech coming back through the
+ * echo canceller, cuts the gain within a few frames, and in quiet nothing brings it
+ * back: the AGC channel can sit ~35 dB down for hours. In hold mode the AGC doesn't
+ * adapt while the speaker plays (plus a short tail for the room's echo), nor on a
+ * frame that would clip but isn't voice. A limiter takes those frames instead: it
+ * cuts at once to keep the frame under full scale and comes back up by
+ * AGC_LIMITER_RELEASE per frame, and the AGC doesn't adapt until it is back at 1. */
+#ifndef appconfAGC_HOLD_DEFAULT
+#define appconfAGC_HOLD_DEFAULT (1)
+#endif
+/* Reference energy (sum of squares over a frame, Q1.31 samples) above which the
+ * speaker counts as playing: RMS -70 dBFS. */
+#define AGC_FAR_ENERGY_MIN (240.0f * 1e-7f)
+/* Frames the speaker still counts as playing after the reference goes quiet */
+#define AGC_FAR_HANGOVER_FRAMES (20)
+/* +0.5 dB per 15 ms frame */
+#define AGC_LIMITER_RELEASE (1.0592537f)
+
+static volatile uint8_t agc_hold_mode = appconfAGC_HOLD_DEFAULT;
+static float agc_limiter = 1.0f;
+static int agc_far_frames = 0;
+static volatile float agc_gain_now = 0.0f;
+static volatile uint32_t agc_held_frames = 0;
+static volatile int agc_reset_requested = 0;
+
 static void stage_agc(frame_data_t *frame_data)
 {
 #if appconfAUDIO_PIPELINE_SKIP_AGC
@@ -124,17 +152,88 @@ static void stage_agc(frame_data_t *frame_data)
     int32_t DWORD_ALIGNED agc_output[appconfAUDIO_PIPELINE_FRAME_ADVANCE];
     configASSERT(AGC_FRAME_ADVANCE == appconfAUDIO_PIPELINE_FRAME_ADVANCE);
 
+    if (agc_reset_requested) {
+        agc_reset_requested = 0;
+        agc_init(&agc_stage_state.state, &AGC_PROFILE_ASR);
+        agc_limiter = 1.0f;
+        agc_far_frames = 0;
+    }
+
     agc_stage_state.md.vnr_flag = frame_data->vnr_pred_flag;
     agc_stage_state.md.aec_ref_power = frame_data->max_ref_energy;
     agc_stage_state.md.aec_corr_factor = frame_data->aec_corr_factor;
 
-    agc_process_frame(
-            &agc_stage_state.state,
-            agc_output,
-            frame_data->samples[0],
-            &agc_stage_state.md);
+    agc_config_t *cfg = &agc_stage_state.state.config;
+    const float_s32_t gain = cfg->gain;
+    int hold = 0;
+
+    if (agc_hold_mode) {
+        if (float_s32_to_float(frame_data->max_ref_energy) > AGC_FAR_ENERGY_MIN) {
+            agc_far_frames = AGC_FAR_HANGOVER_FRAMES;
+        } else if (agc_far_frames > 0) {
+            --agc_far_frames;
+        }
+
+        bfp_s32_t in;
+        bfp_s32_init(&in, frame_data->samples[0], -31, appconfAUDIO_PIPELINE_FRAME_ADVANCE, 1);
+        const float hi = float_s32_to_float(float_s32_abs(bfp_s32_max(&in)));
+        const float lo = float_s32_to_float(float_s32_abs(bfp_s32_min(&in)));
+        const float peak = (hi > lo ? hi : lo) * float_s32_to_float(gain);
+        const float upper = float_s32_to_float(cfg->upper_threshold);
+
+        agc_limiter *= AGC_LIMITER_RELEASE;
+        if (agc_limiter > 1.0f) {
+            agc_limiter = 1.0f;
+        }
+        const int would_clip = peak >= upper;
+        if (agc_far_frames > 0 || (would_clip && !frame_data->vnr_pred_flag)) {
+            hold = 1;
+            if (peak * agc_limiter >= upper) {
+                agc_limiter = upper / peak;
+            }
+        }
+        if (agc_limiter < 1.0f) {
+            hold = 1;
+        }
+    }
+
+    if (hold) {
+        /* Scale only: no adaptation, at the AGC's gain times the limiter's */
+        const int adapt = cfg->adapt;
+        cfg->adapt = 0;
+        cfg->gain = f32_to_float_s32(float_s32_to_float(gain) * agc_limiter);
+        agc_process_frame(&agc_stage_state.state, agc_output, frame_data->samples[0], &agc_stage_state.md);
+        cfg->gain = gain;
+        cfg->adapt = adapt;
+        agc_held_frames++;
+    } else {
+        agc_process_frame(&agc_stage_state.state, agc_output, frame_data->samples[0], &agc_stage_state.md);
+    }
+    agc_gain_now = float_s32_to_float(cfg->gain);
     memcpy(frame_data->samples, agc_output, appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
 #endif
+}
+
+void audio_pipeline_set_agc_mode(uint8_t mode)
+{
+    agc_hold_mode = mode ? 1 : 0;
+}
+
+void audio_pipeline_agc_reset(void)
+{
+    agc_reset_requested = 1;
+}
+
+void audio_pipeline_agc_status(uint8_t status[16])
+{
+    const float gain = agc_gain_now;
+    const float limiter = agc_limiter;
+    const uint32_t held = agc_held_frames;
+    memset(status, 0, 16);
+    status[0] = agc_hold_mode;
+    memcpy(&status[4], &gain, sizeof(gain));
+    memcpy(&status[8], &limiter, sizeof(limiter));
+    memcpy(&status[12], &held, sizeof(held));
 }
 
 static void initialize_pipeline_stages(void)

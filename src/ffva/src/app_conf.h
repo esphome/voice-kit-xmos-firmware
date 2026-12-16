@@ -17,18 +17,14 @@
 #define APP_VERSION_MINOR   3
 #endif
 #ifndef APP_VERSION_PATCH
-/* Patch versions above 100 are development builds; ESPHome's voice_kit installs one
- * over a stock 1.3.1 and reinstalls 1.3.1 when asked to.
- * 104: AEC reference gain (CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN), so the host
- *      can tell the AEC about volume changes made after the reference tap.
- * 105: the measurement build (FFVA_MEASURE_AEC) of 104: stage NONE carries the packed
- *      AEC input, output and references.
- * ESPHome's voice_kit sends the reference gain to 1.3.104 and later, so a release
- * numbered above that keeps it. */
+/* Integration build of the open pull requests: AEC reference gain (#13), AGC hold
+ * (#14), no flash status register write at start (#15), DFU request counter (#17)
+ * and the flash status command (#18). Above 104, so ESPHome's voice_kit sends the
+ * reference gain. 131 is the measurement build (FFVA_MEASURE_AEC). */
 #if FFVA_MEASURE_AEC
-#define APP_VERSION_PATCH   105
+#define APP_VERSION_PATCH   131
 #else
-#define APP_VERSION_PATCH   104
+#define APP_VERSION_PATCH   130
 #endif
 #endif
 

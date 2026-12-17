@@ -48,9 +48,48 @@ void audio_pipeline_set_agc_mode(uint8_t mode);
 
 /**
  * Puts the AGC back as at boot (lib_agc's ASR profile: gain 500), from its next
- * frame. For tests, so each run starts from the same AGC state.
+ * frame. For tests, so each run starts from the same AGC state. The loss control
+ * setting, the gain floor and the adapt setting stay.
  */
 void audio_pipeline_agc_reset(void);
+
+/**
+ * AGC loss control, lib_agc's residual echo suppressor. With 1, the AGC scales its
+ * output down while the speaker plays and nobody speaks (-33 dB) and in silence
+ * (-20 dB), and it raises its gain only on near-end speech without playback. It
+ * can cut the start of speech during playback, and the wake word model was not
+ * trained on its output: turn it on for a session only. 0 (the default) is off.
+ *
+ * Call it on tile 0, where the AGC runs (as is the device control tile).
+ */
+void audio_pipeline_set_agc_loss_control(uint8_t enabled);
+
+/**
+ * AGC gain floor, linear. The AGC's gain doesn't go below it, also while the AGC
+ * doesn't adapt. 0 (the default) is lib_agc's ASR profile as it is: after loud
+ * speech near the device the gain can stay far down. The hold limiter (see
+ * audio_pipeline_set_agc_mode()) still cuts a loud frame below the floor.
+ *
+ * Call it on tile 0, where the AGC runs (as is the device control tile).
+ */
+void audio_pipeline_set_agc_min_gain(float gain);
+
+/**
+ * AGC adapt. 1 (the default) lets the AGC adapt its gain. 0 keeps the gain as it
+ * is, for example for a session, so other speech in the room can't raise it. The
+ * AGC still applies the gain.
+ *
+ * Call it on tile 0, where the AGC runs (as is the device control tile).
+ */
+void audio_pipeline_set_agc_adapt(uint8_t adapt);
+
+/**
+ * Sets the AGC's gain, linear, from its next frame. The AGC adapts from there,
+ * unless adapt is off (see audio_pipeline_set_agc_adapt()).
+ *
+ * Call it on tile 0, where the AGC runs (as is the device control tile).
+ */
+void audio_pipeline_set_agc_gain(float gain);
 
 /**
  * AGC status, 16 bytes:

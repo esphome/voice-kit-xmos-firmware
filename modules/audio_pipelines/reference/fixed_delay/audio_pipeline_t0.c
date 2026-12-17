@@ -153,6 +153,46 @@ static volatile uint8_t agc_adapt = 1;
 static volatile float agc_gain_request = 0.0f;
 static volatile int agc_gain_requested = 0;
 
+/* Loss control (see audio_pipeline_set_agc_loss_control()). Written by the device
+ * control task, read by stage_agc(). */
+static volatile uint8_t agc_loss_control = 0;
+
+/* Turns the loss control on with the values of AGC_PROFILE_COMMS, lib_agc's tuned
+ * set (fwk_voice, test/lib_agc/test_process_frame/src/test_process_frame.h). The
+ * gain adaption keeps the ASR profile.
+ *
+ * The loss control state starts as agc_init() sets it. lib_agc updates its power
+ * estimates also while the loss control is off. With the lc_bg_power_gamma of 0 of
+ * the ASR profile, the near-end background estimate goes to 0 and can't leave 0,
+ * and each frame then counts as near-end speech. */
+static void agc_loss_control_start(agc_state_t *agc)
+{
+    agc_config_t cfg = agc->config;
+    cfg.lc_enabled = 1;
+    cfg.lc_n_frame_far = 17;
+    cfg.lc_n_frame_near = 34;
+    cfg.lc_corr_threshold = f32_to_float_s32(0.993);
+    cfg.lc_bg_power_gamma = f32_to_float_s32(1.002);
+    cfg.lc_gamma_inc = f32_to_float_s32(1.005);
+    cfg.lc_gamma_dec = f32_to_float_s32(0.995);
+    cfg.lc_far_delta = f32_to_float_s32(300);
+    cfg.lc_near_delta = f32_to_float_s32(50);
+    cfg.lc_near_delta_far_active = f32_to_float_s32(100);
+    cfg.lc_gain_max = f32_to_float_s32(1);
+    cfg.lc_gain_double_talk = f32_to_float_s32(0.9);
+    cfg.lc_gain_silence = f32_to_float_s32(0.1);
+    cfg.lc_gain_min = f32_to_float_s32(0.022387);
+
+    /* agc_init() also clears the peak estimates of the gain adaption: keep them */
+    const float_s32_t x_slow = agc->x_slow;
+    const float_s32_t x_fast = agc->x_fast;
+    const float_s32_t x_peak = agc->x_peak;
+    agc_init(agc, &cfg);
+    agc->x_slow = x_slow;
+    agc->x_fast = x_fast;
+    agc->x_peak = x_peak;
+}
+
 static void stage_agc(frame_data_t *frame_data)
 {
 #if appconfAUDIO_PIPELINE_SKIP_AGC
@@ -183,6 +223,12 @@ static void stage_agc(frame_data_t *frame_data)
     /* lib_agc applies min_gain only on a frame where it adapts */
     if (float_s32_gt(cfg->min_gain, cfg->gain)) {
         cfg->gain = cfg->min_gain;
+    }
+    /* Each frame: a reset turns the loss control off in lib_agc */
+    if (!agc_loss_control) {
+        cfg->lc_enabled = 0;
+    } else if (!cfg->lc_enabled) {
+        agc_loss_control_start(&agc_stage_state.state);
     }
     const float_s32_t gain = cfg->gain;
     int hold = 0;
@@ -244,6 +290,11 @@ void audio_pipeline_agc_reset(void)
     /* A gain that the host set before the reset must not replace the gain of the reset */
     agc_gain_requested = 0;
     agc_reset_requested = 1;
+}
+
+void audio_pipeline_set_agc_loss_control(uint8_t enabled)
+{
+    agc_loss_control = enabled ? 1 : 0;
 }
 
 void audio_pipeline_set_agc_min_gain(float gain)

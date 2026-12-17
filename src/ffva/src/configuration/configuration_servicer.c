@@ -23,6 +23,7 @@ static uint8_t vnr_value = 0;
 static enum e_pipeline_processing_stages channel_0_stage = PIPELINE_STAGE_AGC;
 static enum e_pipeline_processing_stages channel_1_stage = PIPELINE_STAGE_AEC;
 static float aec_ref_gain = 1.0f;
+static uint8_t agc_loss_control = 0;
 
 /* The maximum gain of lib_agc's ASR profile */
 #define AGC_GAIN_MAX (1000.0f)
@@ -214,6 +215,20 @@ control_ret_t configuration_servicer_read_cmd(control_resource_info_t *res_info,
             }
         }
         break;
+        case CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL:
+        {
+            if (payload_len == 1 + sizeof(agc_loss_control))
+            {
+                payload[0] = 0;
+                payload[1] = agc_loss_control;
+            }
+            else
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+                payload[0] = ret;
+            }
+        }
+        break;
         default:
         {
             // rtos_printf("CONFIGURATION_SERVICER UNHANDLED COMMAND!!!\n");
@@ -328,6 +343,19 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
             if (gain > 0.0f && gain <= AGC_GAIN_MAX)  /* false for NaN */
             {
                 audio_pipeline_set_agc_gain(gain);
+            }
+            else
+            {
+                ret = CONTROL_DATA_LENGTH_ERROR;
+            }
+        }
+        break;
+        case CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL:
+        {
+            if (payload_len == 1 && payload[0] <= 1)
+            {
+                agc_loss_control = payload[0];
+                audio_pipeline_set_agc_loss_control(payload[0]);
             }
             else
             {

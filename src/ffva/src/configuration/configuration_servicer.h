@@ -24,12 +24,14 @@
 /* AGC gain: float32, little-endian, linear, above 0 to 1000 (see audio_pipeline_set_agc_gain()).
  * Write only: the AGC mode status has the gain. */
 #define CONFIGURATION_SERVICER_RESID_AGC_GAIN           0x55
+/* AGC loss control: 1 = on, 0 = off (see audio_pipeline_set_agc_loss_control()) */
+#define CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL   0x56
 
 // Read only.
 #define CONFIGURATION_SERVICER_RESID_FLASH_STATUS       0x60
 
 // The servicer does not use the command map. The map does not have the flash status command.
-#define NUM_CONFIGURATION_SERVICER_RESID_CMDS           8
+#define NUM_CONFIGURATION_SERVICER_RESID_CMDS           9
 
 static control_cmd_info_t configuration_servicer_resid_cmd_map[] =
 {
@@ -41,6 +43,7 @@ static control_cmd_info_t configuration_servicer_resid_cmd_map[] =
     { CONFIGURATION_SERVICER_RESID_AGC_MIN_GAIN, 4, sizeof(uint8_t), CMD_READ_WRITE },
     { CONFIGURATION_SERVICER_RESID_AGC_ADAPT, 1, sizeof(uint8_t), CMD_READ_WRITE },
     { CONFIGURATION_SERVICER_RESID_AGC_GAIN, 4, sizeof(uint8_t), CMD_WRITE_ONLY },
+    { CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL, 1, sizeof(uint8_t), CMD_READ_WRITE },
 };
 
 enum e_pipeline_processing_stages

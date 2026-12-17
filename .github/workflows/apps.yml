@@ -35,6 +35,9 @@ on:
         required: true
         default: ""
 
+permissions:
+  contents: read
+
 env:
   FIRMWARE_ARTIFACT_NAME: "firmware"
 

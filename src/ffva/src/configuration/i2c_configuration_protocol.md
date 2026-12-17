@@ -26,7 +26,7 @@ The AGC commands change the AGC from its next audio frame (15 ms). The device ig
 
 The AGC reset of the AGC mode command sets the gain back to 500. It does not change the AGC gain floor and AGC adapt.
 
-AGC loss control 1 turns on the residual echo suppressor of the AGC, from the next audio frame (15 ms). The AGC then decreases its output while the speaker plays and nobody speaks (factor 0.022) and in silence (factor 0.1). It increases its gain only during near-end speech without playback. The values are those of the `AGC_PROFILE_COMMS` profile of `fwk_voice` v0.7.0. The suppressor can cut the start of speech during playback, so turn it on only for a session. The device ignores a write with an incorrect length or a value out of range. The AGC reset of the AGC mode command (0x52) does not change AGC loss control.
+AGC loss control 1 turns on the residual echo suppressor of the AGC, from the next audio frame (15 ms). The AGC then decreases its output while the speaker plays and nobody speaks (factor 0.01), during speech with playback (factor 0.25) and in silence (factor 0.05). It increases its gain only during near-end speech without playback. The values are those of the `AGC_PROFILE_XCV_COMMS` profile of `lib_voice`. The suppressor can cut the start of speech during playback, so turn it on only for a session. The device ignores a write with an incorrect length or a value out of range. The AGC reset of the AGC mode command (0x52) does not change AGC loss control.
 
 A read gives its status in the first byte, before the payload. A read with an incorrect length gives the status `SERVICER_WRONG_COMMAND_LEN` (66).
 

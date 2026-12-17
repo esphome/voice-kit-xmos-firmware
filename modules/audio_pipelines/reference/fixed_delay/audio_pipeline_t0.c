@@ -168,31 +168,32 @@ static volatile int agc_gain_requested = 0;
  * control task, read by stage_agc(). */
 static volatile uint8_t agc_loss_control = 0;
 
-/* Turns the loss control on with the values of AGC_PROFILE_COMMS of fwk_voice
- * v0.7.0. They are not tuned for the loss control of lib_voice, which has its own
- * set, AGC_PROFILE_XCV_COMMS. lc_vnr_low and lc_vnr_low_count_limit keep the values
- * of the ASR profile. The gain adaption keeps the ASR profile.
+/* Turns the loss control on with the loss control values of AGC_PROFILE_XCV_COMMS,
+ * lib_voice's tuned set. The gain adaption keeps the ASR profile.
  *
  * The loss control state starts as agc_init() sets it. The ASR profile has an
  * lc_gain_silence of 0, so its loss control gain is 0, and the ramp of that gain
  * can't leave 0. */
 static void agc_loss_control_start(agc_state_t *agc)
 {
+    const agc_config_t comms = AGC_PROFILE_XCV_COMMS;
     agc_config_t cfg = agc->config;
     cfg.lc_enabled = 1;
-    cfg.lc_n_frame_far = 17;
-    cfg.lc_n_frame_near = 34;
-    cfg.lc_corr_threshold = f32_to_float_s32(0.993);
-    cfg.lc_bg_power_gamma = f32_to_float_s32(1.002);
-    cfg.lc_gamma_inc = f32_to_float_s32(1.005);
-    cfg.lc_gamma_dec = f32_to_float_s32(0.995);
-    cfg.lc_far_delta = f32_to_float_s32(300);
-    cfg.lc_near_delta = f32_to_float_s32(50);
-    cfg.lc_near_delta_far_active = f32_to_float_s32(100);
-    cfg.lc_gain_max = f32_to_float_s32(1);
-    cfg.lc_gain_double_talk = f32_to_float_s32(0.9);
-    cfg.lc_gain_silence = f32_to_float_s32(0.1);
-    cfg.lc_gain_min = f32_to_float_s32(0.022387);
+    cfg.lc_n_frame_far = comms.lc_n_frame_far;
+    cfg.lc_n_frame_near = comms.lc_n_frame_near;
+    cfg.lc_corr_threshold = comms.lc_corr_threshold;
+    cfg.lc_bg_power_gamma = comms.lc_bg_power_gamma;
+    cfg.lc_gamma_inc = comms.lc_gamma_inc;
+    cfg.lc_gamma_dec = comms.lc_gamma_dec;
+    cfg.lc_far_delta = comms.lc_far_delta;
+    cfg.lc_near_delta = comms.lc_near_delta;
+    cfg.lc_near_delta_far_active = comms.lc_near_delta_far_active;
+    cfg.lc_gain_max = comms.lc_gain_max;
+    cfg.lc_gain_double_talk = comms.lc_gain_double_talk;
+    cfg.lc_gain_silence = comms.lc_gain_silence;
+    cfg.lc_gain_min = comms.lc_gain_min;
+    cfg.lc_vnr_low = comms.lc_vnr_low;
+    cfg.lc_vnr_low_count_limit = comms.lc_vnr_low_count_limit;
 
     /* agc_init() also clears the peak estimates of the gain adaption: keep them */
     const float_s32_t x_slow = agc->x_slow;

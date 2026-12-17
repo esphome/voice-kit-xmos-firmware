@@ -168,14 +168,14 @@ static volatile int agc_gain_requested = 0;
  * control task, read by stage_agc(). */
 static volatile uint8_t agc_loss_control = 0;
 
-/* Turns the loss control on with the values of AGC_PROFILE_COMMS, lib_agc's tuned
- * set (fwk_voice, test/lib_agc/test_process_frame/src/test_process_frame.h). The
- * gain adaption keeps the ASR profile.
+/* Turns the loss control on with the values of AGC_PROFILE_COMMS of fwk_voice
+ * v0.7.0. They are not tuned for the loss control of lib_voice, which has its own
+ * set, AGC_PROFILE_XCV_COMMS. lc_vnr_low and lc_vnr_low_count_limit keep the values
+ * of the ASR profile. The gain adaption keeps the ASR profile.
  *
- * The loss control state starts as agc_init() sets it. lib_agc updates its power
- * estimates also while the loss control is off. With the lc_bg_power_gamma of 0 of
- * the ASR profile, the near-end background estimate goes to 0 and can't leave 0,
- * and each frame then counts as near-end speech. */
+ * The loss control state starts as agc_init() sets it. The ASR profile has an
+ * lc_gain_silence of 0, so its loss control gain is 0, and the ramp of that gain
+ * can't leave 0. */
 static void agc_loss_control_start(agc_state_t *agc)
 {
     agc_config_t cfg = agc->config;

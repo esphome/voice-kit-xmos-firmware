@@ -20,7 +20,7 @@
 /* The measurement build (FFVA_MEASURE_AEC) sets the patch version to 105 from CMake,
  * so this file has one define.
  * ESPHome's voice_kit sends the AEC reference gain to 1.3.104 and later. */
-#define APP_VERSION_PATCH   0
+#define APP_VERSION_PATCH   1
 #endif
 
 /* Intertile port settings */

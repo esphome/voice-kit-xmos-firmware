@@ -17,6 +17,13 @@
  * audio_pipeline_agc_reset()); the rest is ignored. Read: the status (see
  * audio_pipeline_agc_status()). */
 #define CONFIGURATION_SERVICER_RESID_AGC_MODE           0x52
+/* AGC gain floor: float32, little-endian, linear, 0 to 1000 (see audio_pipeline_set_agc_min_gain()) */
+#define CONFIGURATION_SERVICER_RESID_AGC_MIN_GAIN       0x53
+/* AGC adapt: 1 = the AGC adapts its gain, 0 = the gain stays (see audio_pipeline_set_agc_adapt()) */
+#define CONFIGURATION_SERVICER_RESID_AGC_ADAPT          0x54
+/* AGC gain: float32, little-endian, linear, above 0 to 1000 (see audio_pipeline_set_agc_gain()).
+ * Write only: the AGC mode status has the gain. */
+#define CONFIGURATION_SERVICER_RESID_AGC_GAIN           0x55
 /* AGC loss control: 1 = on, 0 = off (see audio_pipeline_set_agc_loss_control()) */
 #define CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL   0x56
 
@@ -24,7 +31,7 @@
 #define CONFIGURATION_SERVICER_RESID_FLASH_STATUS       0x60
 
 // The servicer does not use the command map. The map does not have the flash status command.
-#define NUM_CONFIGURATION_SERVICER_RESID_CMDS           6
+#define NUM_CONFIGURATION_SERVICER_RESID_CMDS           9
 
 static control_cmd_info_t configuration_servicer_resid_cmd_map[] =
 {
@@ -33,6 +40,9 @@ static control_cmd_info_t configuration_servicer_resid_cmd_map[] =
     { CONFIGURATION_SERVICER_RESID_CHANNEL_1_STAGE, 1, sizeof(uint8_t), CMD_READ_WRITE },
     { CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN, 4, sizeof(uint8_t), CMD_READ_WRITE },
     { CONFIGURATION_SERVICER_RESID_AGC_MODE, 16, sizeof(uint8_t), CMD_READ_WRITE },
+    { CONFIGURATION_SERVICER_RESID_AGC_MIN_GAIN, 4, sizeof(uint8_t), CMD_READ_WRITE },
+    { CONFIGURATION_SERVICER_RESID_AGC_ADAPT, 1, sizeof(uint8_t), CMD_READ_WRITE },
+    { CONFIGURATION_SERVICER_RESID_AGC_GAIN, 4, sizeof(uint8_t), CMD_WRITE_ONLY },
     { CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL, 1, sizeof(uint8_t), CMD_READ_WRITE },
 };
 

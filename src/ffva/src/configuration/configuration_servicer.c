@@ -24,6 +24,12 @@ static enum e_pipeline_processing_stages channel_0_stage = PIPELINE_STAGE_AGC;
 static enum e_pipeline_processing_stages channel_1_stage = PIPELINE_STAGE_AEC;
 static float aec_ref_gain = 1.0f;
 
+/* The maximum gain of lib_agc's ASR profile */
+#define AGC_GAIN_MAX (1000.0f)
+
+static float agc_min_gain = 0.0f;
+static uint8_t agc_adapt = 1;
+
 #if ON_TILE(FLASH_TILE_NO)
 
 #define FLASH_COMMAND_READ_STATUS_1 (0x05)
@@ -180,6 +186,34 @@ control_ret_t configuration_servicer_read_cmd(control_resource_info_t *res_info,
             }
         }
         break;
+        case CONFIGURATION_SERVICER_RESID_AGC_MIN_GAIN:
+        {
+            if (payload_len == 1 + sizeof(agc_min_gain))
+            {
+                payload[0] = 0;
+                memcpy(&payload[1], &agc_min_gain, sizeof(agc_min_gain));
+            }
+            else
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+                payload[0] = ret;
+            }
+        }
+        break;
+        case CONFIGURATION_SERVICER_RESID_AGC_ADAPT:
+        {
+            if (payload_len == 1 + sizeof(agc_adapt))
+            {
+                payload[0] = 0;
+                payload[1] = agc_adapt;
+            }
+            else
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+                payload[0] = ret;
+            }
+        }
+        break;
         default:
         {
             // rtos_printf("CONFIGURATION_SERVICER UNHANDLED COMMAND!!!\n");
@@ -245,6 +279,55 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
                 {
                     audio_pipeline_agc_reset();
                 }
+            }
+            else
+            {
+                ret = CONTROL_DATA_LENGTH_ERROR;
+            }
+        }
+        break;
+        case CONFIGURATION_SERVICER_RESID_AGC_MIN_GAIN:
+        {
+            float gain = -1.0f;  /* out of range, for a wrong length */
+            if (payload_len == sizeof(gain))
+            {
+                memcpy(&gain, payload, sizeof(gain));
+            }
+            if (gain >= 0.0f && gain <= AGC_GAIN_MAX)  /* false for NaN */
+            {
+                agc_min_gain = gain;
+                audio_pipeline_set_agc_min_gain(gain);
+            }
+            else
+            {
+                ret = CONTROL_DATA_LENGTH_ERROR;
+            }
+        }
+        break;
+        case CONFIGURATION_SERVICER_RESID_AGC_ADAPT:
+        {
+            if (payload_len == 1 && payload[0] <= 1)
+            {
+                agc_adapt = payload[0];
+                audio_pipeline_set_agc_adapt(payload[0]);
+            }
+            else
+            {
+                ret = CONTROL_DATA_LENGTH_ERROR;
+            }
+        }
+        break;
+        case CONFIGURATION_SERVICER_RESID_AGC_GAIN:
+        {
+            float gain = 0.0f;  /* out of range, for a wrong length */
+            if (payload_len == sizeof(gain))
+            {
+                memcpy(&gain, payload, sizeof(gain));
+            }
+            /* Not 0: the AGC changes its gain by a factor, so it cannot leave 0 */
+            if (gain > 0.0f && gain <= AGC_GAIN_MAX)  /* false for NaN */
+            {
+                audio_pipeline_set_agc_gain(gain);
             }
             else
             {

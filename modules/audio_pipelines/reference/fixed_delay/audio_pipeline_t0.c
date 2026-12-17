@@ -241,6 +241,8 @@ void audio_pipeline_set_agc_mode(uint8_t mode)
 
 void audio_pipeline_agc_reset(void)
 {
+    /* A gain that the host set before the reset must not replace the gain of the reset */
+    agc_gain_requested = 0;
     agc_reset_requested = 1;
 }
 

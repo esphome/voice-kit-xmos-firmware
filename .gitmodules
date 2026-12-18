@@ -15,7 +15,7 @@
 	url = git@github.com:xmos/lib_src.git
 [submodule "modules/voice"]
 	path = modules/voice
-	url = git@github.com:xmos/fwk_voice.git
+	url = git@github.com:esphome/xmos_fwk_voice.git
 [submodule "modules/xscope_fileio"]
 	path = modules/xscope_fileio/xscope_fileio
 	url = git@github.com:xmos/xscope_fileio.git

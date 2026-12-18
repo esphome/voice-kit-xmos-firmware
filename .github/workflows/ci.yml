@@ -35,6 +35,8 @@ on:
         required: true
         default: false
 
+permissions: {}
+
 env:
   TMP_SOURCES_DIR: ${{ github.workspace }}/tmp/src
   RELEASE_SOURCES_DIR: ${{ github.workspace }}/release/src
@@ -84,6 +86,8 @@ jobs:
     name: Build example applications
     needs: event_configuration
     uses: ./.github/workflows/apps.yml
+    permissions:
+      contents: read
     with:
       is_release: ${{ needs.event_configuration.outputs.is_release }}
       examples_artifact_name: ${{ needs.event_configuration.outputs.examples_artifact_name }}
@@ -92,6 +96,8 @@ jobs:
     name: Release sources
     needs: event_configuration
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     if: needs.event_configuration.outputs.is_release == 'true'
     steps:
       - name: Checkout

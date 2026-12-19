@@ -23,6 +23,7 @@ static uint8_t vnr_value = 0;
 static enum e_pipeline_processing_stages channel_0_stage = PIPELINE_STAGE_AGC;
 static enum e_pipeline_processing_stages channel_1_stage = PIPELINE_STAGE_AEC;
 static float aec_ref_gain = 1.0f;
+static uint8_t aec_ref_channels = 2;
 static uint8_t agc_loss_control = 0;
 
 /* The maximum gain of lib_agc's ASR profile */
@@ -165,6 +166,20 @@ control_ret_t configuration_servicer_read_cmd(control_resource_info_t *res_info,
             memcpy(&payload[1], &aec_ref_gain, sizeof(aec_ref_gain));
         }
         break;
+        case CONFIGURATION_SERVICER_RESID_AEC_REF_CHANNELS:
+        {
+            if (payload_len == 1 + sizeof(aec_ref_channels))
+            {
+                payload[0] = 0;
+                payload[1] = aec_ref_channels;
+            }
+            else
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+                payload[0] = ret;
+            }
+        }
+        break;
 #if ON_TILE(FLASH_TILE_NO)
         case CONFIGURATION_SERVICER_RESID_FLASH_STATUS:
         {
@@ -282,6 +297,19 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
                 {
                     ret = CONTROL_DATA_LENGTH_ERROR;
                 }
+            }
+        }
+        break;
+        case CONFIGURATION_SERVICER_RESID_AEC_REF_CHANNELS:
+        {
+            if (payload_len == 1 && (payload[0] == 1 || payload[0] == 2))
+            {
+                aec_ref_channels = payload[0];
+                audio_pipeline_set_aec_ref_channels(payload[0]);
+            }
+            else
+            {
+                ret = CONTROL_DATA_LENGTH_ERROR;
             }
         }
         break;

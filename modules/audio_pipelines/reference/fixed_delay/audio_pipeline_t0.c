@@ -377,6 +377,12 @@ void audio_pipeline_set_mic_cleaner(uint8_t enabled)
     rtos_intertile_tx(intertile_ctx, appconfAEC_REF_GAIN_PORT, message, sizeof(message));
 }
 
+void audio_pipeline_set_mic_cleaner_hold(uint8_t hold)
+{
+    uint8_t message[MIC_CLEANER_MESSAGE_LEN] = {MIC_CLEANER_MESSAGE_HOLD, hold};
+    rtos_intertile_tx(intertile_ctx, appconfAEC_REF_GAIN_PORT, message, sizeof(message));
+}
+
 void audio_pipeline_init(
     void *input_app_data,
     void *output_app_data)

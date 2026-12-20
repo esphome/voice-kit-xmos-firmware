@@ -110,4 +110,14 @@ void audio_pipeline_agc_status(uint8_t status[16]);
  */
 void audio_pipeline_set_mic_cleaner(uint8_t enabled);
 
+/**
+ * Hold of the two microphone canceller (see mic_cleaner_hold()). 1 starts a hold,
+ * or starts its time limit again. 0 releases it. The host holds the canceller from
+ * the wake word to the end of the command, so that the canceller does not learn
+ * the voice of the user. It has no effect while the canceller is off.
+ *
+ * Call it on the device control tile; it takes effect on the AEC's tile.
+ */
+void audio_pipeline_set_mic_cleaner_hold(uint8_t hold);
+
 #endif /* AUDIO_PIPELINE_H_ */

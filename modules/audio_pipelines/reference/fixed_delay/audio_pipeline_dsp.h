@@ -60,6 +60,7 @@ typedef struct {
  * each. */
 #define MIC_CLEANER_MESSAGE_LEN     (2)
 #define MIC_CLEANER_MESSAGE_ENABLE  (0)
+#define MIC_CLEANER_MESSAGE_HOLD    (1)
 
 typedef struct stage_delay_ctx {
     StreamBufferHandle_t delay_buf;

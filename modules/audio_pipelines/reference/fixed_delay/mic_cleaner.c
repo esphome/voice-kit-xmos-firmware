@@ -77,16 +77,39 @@ static void solve_band(mic_cleaner_state_t *state, unsigned k)
     const float w0_re = z0_re - (l10_re * w1_re + l10_im * w1_im) - (l20_re * w2_re + l20_im * w2_im);
     const float w0_im = z0_im - (l10_re * w1_im - l10_im * w1_re) - (l20_re * w2_im - l20_im * w2_re);
 
-    memcpy(state->coef[0][k], state->coef[1][k], sizeof(state->coef[0][k]));
-    memcpy(state->coef[1][k], state->coef[2][k], sizeof(state->coef[1][k]));
-    state->coef[2][k][0].re = w0_re; state->coef[2][k][0].im = w0_im;
-    state->coef[2][k][1].re = w1_re; state->coef[2][k][1].im = w1_im;
-    state->coef[2][k][2].re = w2_re; state->coef[2][k][2].im = w2_im;
+    for (unsigned set = 0; set + 1 < MIC_CLEANER_SETS; set++) {
+        memcpy(state->coef[set][k], state->coef[set + 1][k], sizeof(state->coef[set][k]));
+    }
+    complex_float_t *newest = state->coef[MIC_CLEANER_SETS - 1][k];
+    newest[0].re = w0_re; newest[0].im = w0_im;
+    newest[1].re = w1_re; newest[1].im = w1_im;
+    newest[2].re = w2_re; newest[2].im = w2_im;
+}
+
+static void release(mic_cleaner_state_t *state)
+{
+    state->hold = 0;
+    for (unsigned set = 1; set < MIC_CLEANER_SETS; set++) {
+        memcpy(state->coef[set], state->coef[0], sizeof(state->coef[0]));
+    }
+    memset(state->corr_diag, 0, sizeof(state->corr_diag));
+    memset(state->corr_off, 0, sizeof(state->corr_off));
+    memset(state->cross, 0, sizeof(state->cross));
+}
+
+void mic_cleaner_hold(mic_cleaner_state_t *state, unsigned hold)
+{
+    if (hold) {
+        state->hold = MIC_CLEANER_HOLD_STEPS;
+    } else if (state->hold) {
+        release(state);
+    }
 }
 
 static void step(mic_cleaner_state_t *state)
 {
     const float forget = state->forget;
+    const unsigned hold = state->hold;
 
     state->newest = (state->newest + MIC_CLEANER_TAPS - 1) % MIC_CLEANER_TAPS;
     float *x_time = (float *)state->past[state->newest];
@@ -109,7 +132,7 @@ static void step(mic_cleaner_state_t *state)
     d[0].im = 0.0f;
     for (unsigned k = 1; k < MIC_CLEANER_BINS; k++) {
         const complex_float_t a = x0[k], b = x1[k], c = x2[k], y = d[k];
-        const complex_float_t *w = state->coef[0][k];
+        const complex_float_t *w = state->coef[hold ? 0 : 1][k];
 
         /* d - sum conj(w[i]) x[i], with coefficients that do not know this step */
         d[k].re = y.re - (w[0].re * a.re + w[0].im * a.im) - (w[1].re * b.re + w[1].im * b.im)
@@ -117,6 +140,9 @@ static void step(mic_cleaner_state_t *state)
         d[k].im = y.im - (w[0].re * a.im - w[0].im * a.re) - (w[1].re * b.im - w[1].im * b.re)
                   - (w[2].re * c.im - w[2].im * c.re);
 
+        if (hold) {
+            continue;
+        }
         float *diag = state->corr_diag[k];
         diag[0] = forget * diag[0] + a.re * a.re + a.im * a.im;
         diag[1] = forget * diag[1] + b.re * b.re + b.im * b.im;
@@ -137,10 +163,18 @@ static void step(mic_cleaner_state_t *state)
         p[2].im = forget * p[2].im + c.im * y.re - c.re * y.im;
     }
 
-    for (unsigned n = 0; n < MIC_CLEANER_SOLVES; n++) {
-        solve_band(state, state->next_solve);
-        if (++state->next_solve == MIC_CLEANER_BINS) {
-            state->next_solve = 1;
+    if (hold) {
+        if (hold == 1) {
+            release(state);
+        } else {
+            state->hold = hold - 1;
+        }
+    } else {
+        for (unsigned n = 0; n < MIC_CLEANER_SOLVES; n++) {
+            solve_band(state, state->next_solve);
+            if (++state->next_solve == MIC_CLEANER_BINS) {
+                state->next_solve = 1;
+            }
         }
     }
 

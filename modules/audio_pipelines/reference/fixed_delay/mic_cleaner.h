@@ -6,6 +6,10 @@
  * of 0.8 to 1.2 seconds ago: they hold the sound of the room (TV, music) from before a short
  * utterance, so a wake word stays and the room sound goes.
  *
+ * A long utterance, such as a command after the wake word, would go as the room sound does.
+ * So the host holds the canceller from the wake word to the end of the command (see
+ * mic_cleaner_hold()).
+ *
  * The output is 3 frames (45 ms) later than the input. */
 
 #ifndef MIC_CLEANER_H_
@@ -24,6 +28,10 @@
 #define MIC_CLEANER_TAPS    (3)
 /* Bands that get new coefficients in a step. All bands take 13 steps (0.39 s). */
 #define MIC_CLEANER_SOLVES  (40)
+/* Sets of coefficients of different age: one that waits, one in use, one for a hold */
+#define MIC_CLEANER_SETS    (4)
+/* Longest hold in steps (20 s). A hold ends by itself, for a host that sends no release. */
+#define MIC_CLEANER_HOLD_STEPS (667)
 
 typedef struct {
     /* The last window of each microphone, 1.0 = full scale */
@@ -37,9 +45,10 @@ typedef struct {
     float corr_diag[MIC_CLEANER_BINS][MIC_CLEANER_TAPS];
     complex_float_t corr_off[MIC_CLEANER_BINS][3];
     complex_float_t cross[MIC_CLEANER_BINS][MIC_CLEANER_TAPS];
-    /* coef[0] is in use. coef[2] is the newest. A band moves one place at each solve of it, so
-     * the coefficients in use are 26 to 39 steps old. */
-    complex_float_t coef[3][MIC_CLEANER_BINS][MIC_CLEANER_TAPS];
+    /* coef[3] is the newest. A band moves one place at each solve of it. coef[1] is in use: it
+     * is 26 to 39 steps old. In a hold coef[0] is in use: it is 39 to 52 steps old (1.2 to 1.6 s),
+     * so it is from before a wake word that the host found. */
+    complex_float_t coef[MIC_CLEANER_SETS][MIC_CLEANER_BINS][MIC_CLEANER_TAPS];
     float __attribute__((aligned(8))) work[MIC_CLEANER_FFT];
     /* Second half of the last output window */
     float tail[MIC_CLEANER_HOP];
@@ -49,9 +58,19 @@ typedef struct {
     unsigned newest;
     unsigned next_solve;
     unsigned frames;
+    /* Steps that are left of a hold. 0: no hold. */
+    unsigned hold;
 } mic_cleaner_state_t;
 
 void mic_cleaner_init(mic_cleaner_state_t *state);
+
+/* hold != 0: start a hold, or start the time limit of a hold again. In a hold the canceller does
+ * not learn, and it uses the oldest coefficients that it has. The host starts a hold when it
+ * finds a wake word: these coefficients are from before the wake word, and the speech that
+ * follows does not change them.
+ * hold == 0: release. The canceller forgets what it learned before the hold, because that has the
+ * wake word in it. It uses the coefficients of the hold until it has new ones. */
+void mic_cleaner_hold(mic_cleaner_state_t *state, unsigned hold);
 
 /* One frame of both microphones in, one frame out. output may be mic0. */
 void mic_cleaner_process(mic_cleaner_state_t *state,

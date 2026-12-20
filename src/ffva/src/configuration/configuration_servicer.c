@@ -391,6 +391,18 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
             }
         }
         break;
+        case CONFIGURATION_SERVICER_RESID_MIC_CLEANER_HOLD:
+        {
+            if (payload_len == 1 && payload[0] <= 1)
+            {
+                audio_pipeline_set_mic_cleaner_hold(payload[0]);
+            }
+            else
+            {
+                ret = CONTROL_DATA_LENGTH_ERROR;
+            }
+        }
+        break;
         default:
         {
             // rtos_printf("CONFIGURATION_SERVICER UNHANDLED COMMAND!!!\n");

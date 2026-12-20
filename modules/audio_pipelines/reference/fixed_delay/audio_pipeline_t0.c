@@ -15,10 +15,10 @@
 
 /* Library headers */
 #include "generic_pipeline.h"
-#include "aec_api.h"
-#include "agc_api.h"
-#include "ic_api.h"
-#include "ns_api.h"
+#include "aec.h"
+#include "agc.h"
+#include "ic.h"
+#include "ns.h"
 #include "vnr_features_api.h"
 #include "vnr_inference_api.h"
 
@@ -87,14 +87,25 @@ static void stage_vnr_and_ic(frame_data_t *frame_data)
               frame_data->samples[1],
               ic_output);
 
-    vnr_pred_state_t *vnr_pred_state = &vnr_pred_stage_state.vnr_pred_state;
-    ic_calc_vnr_pred(&ic_stage_state.state, &vnr_pred_state->input_vnr_pred, &vnr_pred_state->output_vnr_pred);
-    configuration_push_vnr_value((int)(float_s32_to_float(vnr_pred_state->output_vnr_pred) * 100));
+    /* The IC keeps the smoothed VNR of its input for its own adaption */
+    float_s32_t input_vnr_pred;
+    ic_calc_vnr_pred(&ic_stage_state.state, &input_vnr_pred);
+
+    /* The AGC and the VNR command of the host use the smoothed VNR of the IC
+     * output. ic_filter() left the spectrum of the output in Error_bfp. */
+    bfp_s32_t feature_patch;
+    int32_t feature_patch_data[VNR_PATCH_WIDTH * VNR_MEL_FILTERS];
+    float_s32_t ie_output;
+    vnr_extract_features(&vnr_pred_stage_state.feature_state, &feature_patch, feature_patch_data, &ic_stage_state.state.Error_bfp[0]);
+    vnr_inference(&ie_output, &feature_patch);
+    vnr_pred_stage_state.output_vnr_pred = float_s32_ema(vnr_pred_stage_state.output_vnr_pred, ie_output, ic_stage_state.state.vnr_pred_state.pred_alpha_q30);
+    configuration_push_vnr_value((int)(float_s32_to_f32(vnr_pred_stage_state.output_vnr_pred) * 100));
 
     float_s32_t agc_vnr_threshold = f32_to_float_s32(VNR_AGC_THRESHOLD);
-    frame_data->vnr_pred_flag = float_s32_gt(vnr_pred_stage_state.vnr_pred_state.output_vnr_pred, agc_vnr_threshold);
+    frame_data->vnr_pred_flag = float_s32_gt(vnr_pred_stage_state.output_vnr_pred, agc_vnr_threshold);
+    frame_data->vnr_pred = vnr_pred_stage_state.output_vnr_pred;
 
-    ic_adapt(&ic_stage_state.state, vnr_pred_stage_state.vnr_pred_state.input_vnr_pred);
+    ic_adapt(&ic_stage_state.state);
 
     /* Intentionally ignoring comms ch from here on out */
     memcpy(frame_data->samples[0], ic_output, appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
@@ -157,31 +168,32 @@ static volatile int agc_gain_requested = 0;
  * control task, read by stage_agc(). */
 static volatile uint8_t agc_loss_control = 0;
 
-/* Turns the loss control on with the values of AGC_PROFILE_COMMS, lib_agc's tuned
- * set (fwk_voice, test/lib_agc/test_process_frame/src/test_process_frame.h). The
- * gain adaption keeps the ASR profile.
+/* Turns the loss control on with the loss control values of AGC_PROFILE_XCV_COMMS,
+ * lib_voice's tuned set. The gain adaption keeps the ASR profile.
  *
- * The loss control state starts as agc_init() sets it. lib_agc updates its power
- * estimates also while the loss control is off. With the lc_bg_power_gamma of 0 of
- * the ASR profile, the near-end background estimate goes to 0 and can't leave 0,
- * and each frame then counts as near-end speech. */
+ * The loss control state starts as agc_init() sets it. The ASR profile has an
+ * lc_gain_silence of 0, so its loss control gain is 0, and the ramp of that gain
+ * can't leave 0. */
 static void agc_loss_control_start(agc_state_t *agc)
 {
+    const agc_config_t comms = AGC_PROFILE_XCV_COMMS;
     agc_config_t cfg = agc->config;
     cfg.lc_enabled = 1;
-    cfg.lc_n_frame_far = 17;
-    cfg.lc_n_frame_near = 34;
-    cfg.lc_corr_threshold = f32_to_float_s32(0.993);
-    cfg.lc_bg_power_gamma = f32_to_float_s32(1.002);
-    cfg.lc_gamma_inc = f32_to_float_s32(1.005);
-    cfg.lc_gamma_dec = f32_to_float_s32(0.995);
-    cfg.lc_far_delta = f32_to_float_s32(300);
-    cfg.lc_near_delta = f32_to_float_s32(50);
-    cfg.lc_near_delta_far_active = f32_to_float_s32(100);
-    cfg.lc_gain_max = f32_to_float_s32(1);
-    cfg.lc_gain_double_talk = f32_to_float_s32(0.9);
-    cfg.lc_gain_silence = f32_to_float_s32(0.1);
-    cfg.lc_gain_min = f32_to_float_s32(0.022387);
+    cfg.lc_n_frame_far = comms.lc_n_frame_far;
+    cfg.lc_n_frame_near = comms.lc_n_frame_near;
+    cfg.lc_corr_threshold = comms.lc_corr_threshold;
+    cfg.lc_bg_power_gamma = comms.lc_bg_power_gamma;
+    cfg.lc_gamma_inc = comms.lc_gamma_inc;
+    cfg.lc_gamma_dec = comms.lc_gamma_dec;
+    cfg.lc_far_delta = comms.lc_far_delta;
+    cfg.lc_near_delta = comms.lc_near_delta;
+    cfg.lc_near_delta_far_active = comms.lc_near_delta_far_active;
+    cfg.lc_gain_max = comms.lc_gain_max;
+    cfg.lc_gain_double_talk = comms.lc_gain_double_talk;
+    cfg.lc_gain_silence = comms.lc_gain_silence;
+    cfg.lc_gain_min = comms.lc_gain_min;
+    cfg.lc_vnr_low = comms.lc_vnr_low;
+    cfg.lc_vnr_low_count_limit = comms.lc_vnr_low_count_limit;
 
     /* agc_init() also clears the peak estimates of the gain adaption: keep them */
     const float_s32_t x_slow = agc->x_slow;
@@ -207,9 +219,10 @@ static void stage_agc(frame_data_t *frame_data)
         agc_far_frames = 0;
     }
 
-    agc_stage_state.md.vnr_flag = frame_data->vnr_pred_flag;
+    agc_stage_state.md.vnr_flag = frame_data->vnr_pred;
     agc_stage_state.md.aec_ref_power = frame_data->max_ref_energy;
     agc_stage_state.md.aec_corr_factor = frame_data->aec_corr_factor;
+    agc_stage_state.md.ref_active_flag = frame_data->ref_active_flag;
 
     agc_config_t *cfg = &agc_stage_state.state.config;
     /* Each frame, so a reset keeps the settings */
@@ -234,7 +247,7 @@ static void stage_agc(frame_data_t *frame_data)
     int hold = 0;
 
     if (agc_hold_mode) {
-        if (float_s32_to_float(frame_data->max_ref_energy) > AGC_FAR_ENERGY_MIN) {
+        if (float_s32_to_f32(frame_data->max_ref_energy) > AGC_FAR_ENERGY_MIN) {
             agc_far_frames = AGC_FAR_HANGOVER_FRAMES;
         } else if (agc_far_frames > 0) {
             --agc_far_frames;
@@ -242,10 +255,10 @@ static void stage_agc(frame_data_t *frame_data)
 
         bfp_s32_t in;
         bfp_s32_init(&in, frame_data->samples[0], -31, appconfAUDIO_PIPELINE_FRAME_ADVANCE, 1);
-        const float hi = float_s32_to_float(float_s32_abs(bfp_s32_max(&in)));
-        const float lo = float_s32_to_float(float_s32_abs(bfp_s32_min(&in)));
-        const float peak = (hi > lo ? hi : lo) * float_s32_to_float(gain);
-        const float upper = float_s32_to_float(cfg->upper_threshold);
+        const float hi = float_s32_to_f32(float_s32_abs(bfp_s32_max(&in)));
+        const float lo = float_s32_to_f32(float_s32_abs(bfp_s32_min(&in)));
+        const float peak = (hi > lo ? hi : lo) * float_s32_to_f32(gain);
+        const float upper = float_s32_to_f32(cfg->upper_threshold);
 
         agc_limiter *= AGC_LIMITER_RELEASE;
         if (agc_limiter > 1.0f) {
@@ -267,7 +280,7 @@ static void stage_agc(frame_data_t *frame_data)
         /* Scale only: no adaptation, at the AGC's gain times the limiter's */
         const int adapt = cfg->adapt;
         cfg->adapt = 0;
-        cfg->gain = f32_to_float_s32(float_s32_to_float(gain) * agc_limiter);
+        cfg->gain = f32_to_float_s32(float_s32_to_f32(gain) * agc_limiter);
         agc_process_frame(&agc_stage_state.state, agc_output, frame_data->samples[0], &agc_stage_state.md);
         cfg->gain = gain;
         cfg->adapt = adapt;
@@ -275,7 +288,7 @@ static void stage_agc(frame_data_t *frame_data)
     } else {
         agc_process_frame(&agc_stage_state.state, agc_output, frame_data->samples[0], &agc_stage_state.md);
     }
-    agc_gain_now = float_s32_to_float(cfg->gain);
+    agc_gain_now = float_s32_to_f32(cfg->gain);
     memcpy(frame_data->samples, agc_output, appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
 #endif
 }
@@ -328,12 +341,18 @@ void audio_pipeline_agc_status(uint8_t status[16])
 static void initialize_pipeline_stages(void)
 {
     ic_init(&ic_stage_state.state);
+    /* The IC clears its filter when its output energy is above this ratio of its
+     * input energy. At the library default of 1.5, noise from another speaker
+     * clears it often, and the wake word and the commands get lost. */
+    ic_stage_state.state.ic_adaption_controller_state.adaption_controller_config.fast_ratio_threshold = f32_to_float_s32(4.0f);
 
     ns_init(&ns_stage_state.state);
 
+    vnr_feature_state_init(&vnr_pred_stage_state.feature_state);
+    vnr_pred_stage_state.output_vnr_pred = f32_to_float_s32(IC_INIT_INPUT_VNR_PRED);
+
     agc_init(&agc_stage_state.state, &AGC_PROFILE_ASR);
-    agc_stage_state.md.aec_ref_power = AGC_META_DATA_NO_AEC;
-    agc_stage_state.md.aec_corr_factor = AGC_META_DATA_NO_AEC;
+    agc_stage_state.md = agc_meta_data_init();
 }
 
 void audio_pipeline_set_aec_ref_gain(float gain)

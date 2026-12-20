@@ -20,6 +20,7 @@
 #include "app_conf.h"
 #include "audio_pipeline.h"
 #include "audio_pipeline_dsp.h"
+#include "mic_cleaner.h"
 
 #if appconfAUDIO_PIPELINE_FRAME_ADVANCE != 240
 #error This pipeline is only configured for 240 frame advance
@@ -36,6 +37,11 @@ static aec_ctx_t DWORD_ALIGNED aec_state = {};
 #define AEC_REF_GAIN_UNITY (1 << 24)
 static volatile int32_t aec_ref_gain_q24 = AEC_REF_GAIN_UNITY;
 
+/* Two microphone canceller (see audio_pipeline_set_mic_cleaner()). Written by
+ * aec_ref_gain_rx(), read by stage_mic_cleaner(). */
+static volatile uint8_t mic_cleaner_enabled = 0;
+static mic_cleaner_state_t DWORD_ALIGNED mic_cleaner_state;
+
 static void aec_ref_gain_rx(void *arg)
 {
     (void) arg;
@@ -45,6 +51,12 @@ static void aec_ref_gain_rx(void *arg)
         if (len == sizeof(gain_q24)) {
             rtos_intertile_rx_data(intertile_ctx, &gain_q24, sizeof(gain_q24));
             aec_ref_gain_q24 = gain_q24;
+        } else if (len == MIC_CLEANER_MESSAGE_LEN) {
+            uint8_t message[MIC_CLEANER_MESSAGE_LEN];
+            rtos_intertile_rx_data(intertile_ctx, message, sizeof(message));
+            if (message[0] == MIC_CLEANER_MESSAGE_ENABLE) {
+                mic_cleaner_enabled = message[1] != 0;
+            }
         } else {
             /* Not ours: drain it */
             uint8_t junk[16];
@@ -210,6 +222,27 @@ static void stage_aec(frame_data_t *frame_data)
 #endif
 }
 
+/* The output goes to tile 0 in the second reference channel, which tile 0 does not read.
+ * The microphone channels stay as the AEC gave them, for the IC and its VNR. */
+static void stage_mic_cleaner(frame_data_t *frame_data)
+{
+    static uint8_t active = 0;
+
+    const uint8_t enabled = mic_cleaner_enabled;
+    if (enabled && !active) {
+        mic_cleaner_init(&mic_cleaner_state);
+    }
+    active = enabled;
+    if (!enabled) {
+        return;
+    }
+    mic_cleaner_process(&mic_cleaner_state,
+                        frame_data->samples[0],
+                        frame_data->samples[1],
+                        frame_data->aec_reference_audio_samples[1]);
+    frame_data->mic_cleaner_active = 1;
+}
+
 static void initialize_pipeline_stages(void)
 {
 #if (appconfINPUT_SAMPLES_MIC_DELAY_MS != 0)
@@ -231,16 +264,18 @@ void audio_pipeline_init(
     void *input_app_data,
     void *output_app_data)
 {
-    const int stage_count = 2;
+    const int stage_count = 3;
 
     const pipeline_stage_t stages[] = {
         (pipeline_stage_t)stage_delay,
         (pipeline_stage_t)stage_aec,
+        (pipeline_stage_t)stage_mic_cleaner,
     };
 
     const configSTACK_DEPTH_TYPE stage_stack_sizes[] = {
         configMINIMAL_STACK_SIZE + RTOS_THREAD_STACK_SIZE(stage_delay) + RTOS_THREAD_STACK_SIZE(audio_pipeline_input_i),
-        configMINIMAL_STACK_SIZE + RTOS_THREAD_STACK_SIZE(stage_aec) + RTOS_THREAD_STACK_SIZE(audio_pipeline_output_i),
+        configMINIMAL_STACK_SIZE + RTOS_THREAD_STACK_SIZE(stage_aec),
+        configMINIMAL_STACK_SIZE + RTOS_THREAD_STACK_SIZE(stage_mic_cleaner) + RTOS_THREAD_STACK_SIZE(audio_pipeline_output_i),
     };
 
     initialize_pipeline_stages();

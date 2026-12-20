@@ -50,7 +50,16 @@ typedef struct {
     float_s32_t max_ref_energy;
     float_s32_t aec_corr_factor;
     int32_t ref_active_flag;
+    /* Set by the two microphone canceller on tile 1: its output is in
+     * aec_reference_audio_samples[1]. */
+    int32_t mic_cleaner_active;
 } frame_data_t;
+
+/* Messages for the two microphone canceller, from the device control tile to the
+ * AEC's tile on the port of the AEC reference gain: this id and a value, one byte
+ * each. */
+#define MIC_CLEANER_MESSAGE_LEN     (2)
+#define MIC_CLEANER_MESSAGE_ENABLE  (0)
 
 typedef struct stage_delay_ctx {
     StreamBufferHandle_t delay_buf;

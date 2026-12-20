@@ -107,6 +107,11 @@ static void stage_vnr_and_ic(frame_data_t *frame_data)
 
     ic_adapt(&ic_stage_state.state);
 
+    if (frame_data->mic_cleaner_active) {
+        /* The two microphone canceller of tile 1 replaces the IC output */
+        memcpy(ic_output, frame_data->aec_reference_audio_samples[1], sizeof(ic_output));
+    }
+
     /* Intentionally ignoring comms ch from here on out */
     memcpy(frame_data->samples[0], ic_output, appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
     memcpy(frame_data->aec_reference_audio_samples[0], ic_output, appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));   // Store the interference cancelled audio in the first reference channel
@@ -362,6 +367,14 @@ void audio_pipeline_set_aec_ref_gain(float gain)
     if (gain > 127.0f) gain = 127.0f;
     int32_t gain_q24 = (int32_t)(gain * 16777216.0f + 0.5f);
     rtos_intertile_tx(intertile_ctx, appconfAEC_REF_GAIN_PORT, &gain_q24, sizeof(gain_q24));
+}
+
+void audio_pipeline_set_mic_cleaner(uint8_t enabled)
+{
+    /* The AEC's tile runs it, and tells this message from the gain by its length
+     * (audio_pipeline_t1.c) */
+    uint8_t message[MIC_CLEANER_MESSAGE_LEN] = {MIC_CLEANER_MESSAGE_ENABLE, enabled};
+    rtos_intertile_tx(intertile_ctx, appconfAEC_REF_GAIN_PORT, message, sizeof(message));
 }
 
 void audio_pipeline_init(

@@ -1,0 +1,2 @@
+# Build tools for tools/ci/build_firmware.sh, installed in the builder image.
+xmos-ai-tools==1.4.5 --hash=sha256:6a18e6a7e87923877c0294acd987b2fa3220e8cf6df2d925dbaddf05eeb7d8ed

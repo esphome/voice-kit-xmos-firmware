@@ -38,6 +38,17 @@ int audio_pipeline_output(
 void audio_pipeline_set_aec_ref_gain(float gain);
 
 /**
+ * Sets the number of AEC reference channels. 2 (the default) gives the AEC the left
+ * and the right channel, for an output that plays them apart. 1 gives it one channel
+ * with the mean of both, for a speaker that plays the sum: the AEC then has one echo
+ * path to find and not two that it cannot tell apart. The mean is taken after the
+ * reference gain. A change starts the AEC filters again.
+ *
+ * Call it on the device control tile; it takes effect on the AEC's tile.
+ */
+void audio_pipeline_set_aec_ref_channels(uint8_t channels);
+
+/**
  * AGC mode. 1 (the default) holds the AGC while the speaker plays and on loud
  * frames that aren't voice, with a limiter on those frames, so neither can leave
  * the AGC channel turned down. 0 is lib_agc's ASR profile as it is.
@@ -54,11 +65,12 @@ void audio_pipeline_set_agc_mode(uint8_t mode);
 void audio_pipeline_agc_reset(void);
 
 /**
- * AGC loss control, lib_agc's residual echo suppressor. With 1, the AGC scales its
- * output down while the speaker plays and nobody speaks (-33 dB) and in silence
- * (-20 dB), and it raises its gain only on near-end speech without playback. It
- * can cut the start of speech during playback, and the wake word model was not
- * trained on its output: turn it on for a session only. 0 (the default) is off.
+ * AGC loss control, the residual echo suppressor of lib_voice's AGC. With 1, the
+ * AGC scales its output down while the speaker plays and nobody speaks (-40 dB),
+ * during speech with playback (-12 dB) and in silence (-26 dB), and it raises its
+ * gain only on near-end speech without playback. It can cut the start of speech
+ * during playback, and the wake word model was not trained on its output: turn it
+ * on for a session only. 0 (the default) is off.
  *
  * Call it on tile 0, where the AGC runs (as is the device control tile).
  */

@@ -35,6 +35,9 @@ on:
         required: true
         default: ""
 
+permissions:
+  contents: read
+
 env:
   FIRMWARE_ARTIFACT_NAME: "firmware"
 
@@ -47,6 +50,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           submodules: recursive
+
+      # The image reports the version in the source, so a release tag must match it.
+      - name: Check the tag against the source version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          field() { sed -n "s/^#define APP_VERSION_$1 *\([0-9][0-9]*\).*/\1/p" src/ffva/src/app_conf.h; }
+          version="$(field MAJOR).$(field MINOR).$(field PATCH)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "${tag%%-rc*}" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the source version $version"
+            exit 1
+          fi
 
       # The script pins the builder image and the paths of the build.
       - name: Build

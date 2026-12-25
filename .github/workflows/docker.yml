@@ -19,6 +19,8 @@ on:
   workflow_dispatch: {}
 
 
+permissions: {}
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: xmos/xcore_voice_tester
@@ -28,6 +30,9 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     name: Change detection
+    permissions:
+      contents: read
+      pull-requests: read  # paths-filter lists the files of a pull request
     # Set job outputs to values from filter step
     outputs:
       dockerfile: ${{ steps.filter.outputs.dockerfile }}

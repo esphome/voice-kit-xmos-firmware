@@ -26,12 +26,17 @@
 #define CONFIGURATION_SERVICER_RESID_AGC_GAIN           0x55
 /* AGC loss control: 1 = on, 0 = off (see audio_pipeline_set_agc_loss_control()) */
 #define CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL   0x56
+/* Two microphone canceller: 1 = on, 0 = off (see audio_pipeline_set_mic_cleaner()) */
+#define CONFIGURATION_SERVICER_RESID_MIC_CLEANER        0x5B
+/* Hold of the two microphone canceller: 1 = start a hold or start its time limit again,
+ * 0 = release (see audio_pipeline_set_mic_cleaner_hold()). Write only. */
+#define CONFIGURATION_SERVICER_RESID_MIC_CLEANER_HOLD   0x5F
 
 // Read only.
 #define CONFIGURATION_SERVICER_RESID_FLASH_STATUS       0x60
 
 // The servicer does not use the command map. The map does not have the flash status command.
-#define NUM_CONFIGURATION_SERVICER_RESID_CMDS           9
+#define NUM_CONFIGURATION_SERVICER_RESID_CMDS           11
 
 static control_cmd_info_t configuration_servicer_resid_cmd_map[] =
 {
@@ -44,6 +49,8 @@ static control_cmd_info_t configuration_servicer_resid_cmd_map[] =
     { CONFIGURATION_SERVICER_RESID_AGC_ADAPT, 1, sizeof(uint8_t), CMD_READ_WRITE },
     { CONFIGURATION_SERVICER_RESID_AGC_GAIN, 4, sizeof(uint8_t), CMD_WRITE_ONLY },
     { CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL, 1, sizeof(uint8_t), CMD_READ_WRITE },
+    { CONFIGURATION_SERVICER_RESID_MIC_CLEANER, 1, sizeof(uint8_t), CMD_READ_WRITE },
+    { CONFIGURATION_SERVICER_RESID_MIC_CLEANER_HOLD, 1, sizeof(uint8_t), CMD_WRITE_ONLY },
 };
 
 enum e_pipeline_processing_stages

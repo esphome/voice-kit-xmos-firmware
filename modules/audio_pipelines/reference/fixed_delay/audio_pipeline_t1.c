@@ -20,6 +20,7 @@
 #include "app_conf.h"
 #include "audio_pipeline.h"
 #include "audio_pipeline_dsp.h"
+#include "mic_cleaner.h"
 
 #if appconfAUDIO_PIPELINE_FRAME_ADVANCE != 240
 #error This pipeline is only configured for 240 frame advance
@@ -36,6 +37,14 @@ static aec_ctx_t DWORD_ALIGNED aec_state = {};
 #define AEC_REF_GAIN_UNITY (1 << 24)
 static volatile int32_t aec_ref_gain_q24 = AEC_REF_GAIN_UNITY;
 
+/* Two microphone canceller (see audio_pipeline_set_mic_cleaner() and
+ * audio_pipeline_set_mic_cleaner_hold()). Both commands can arrive between frames.
+ * Keep the last hold or release after the most recent start. */
+static uint8_t mic_cleaner_enabled;
+static uint8_t mic_cleaner_start_pending;
+static int mic_cleaner_hold_pending = -1;  /* -1: no command, 0: release, 1: hold */
+static mic_cleaner_state_t DWORD_ALIGNED mic_cleaner_state;
+
 static void aec_ref_gain_rx(void *arg)
 {
     (void) arg;
@@ -45,6 +54,20 @@ static void aec_ref_gain_rx(void *arg)
         if (len == sizeof(gain_q24)) {
             rtos_intertile_rx_data(intertile_ctx, &gain_q24, sizeof(gain_q24));
             aec_ref_gain_q24 = gain_q24;
+        } else if (len == MIC_CLEANER_MESSAGE_LEN) {
+            uint8_t message[MIC_CLEANER_MESSAGE_LEN];
+            rtos_intertile_rx_data(intertile_ctx, message, sizeof(message));
+            taskENTER_CRITICAL();
+            if (message[0] == MIC_CLEANER_MESSAGE_ENABLE) {
+                if (message[1] && !mic_cleaner_enabled) {
+                    mic_cleaner_start_pending = 1;
+                    mic_cleaner_hold_pending = -1;
+                }
+                mic_cleaner_enabled = message[1] != 0;
+            } else if (message[0] == MIC_CLEANER_MESSAGE_HOLD && mic_cleaner_enabled) {
+                mic_cleaner_hold_pending = message[1] != 0;
+            }
+            taskEXIT_CRITICAL();
         } else {
             /* Not ours: drain it */
             uint8_t junk[16];
@@ -191,23 +214,51 @@ static void stage_aec(frame_data_t *frame_data)
 #endif
     scale_reference(frame_data);
 
-    aec_process_frame_1thread(
-            &aec_state.aec_main_state,
-            &aec_state.aec_shadow_state,
+    aec_process_frame(
+            &aec_state.aec_state,
             stage1_output,
             NULL,
             frame_data->samples,
-            frame_data->aec_reference_audio_samples);
+            frame_data->aec_reference_audio_samples,
+            &frame_data->ref_active_flag);
 
     frame_data->max_ref_energy = aec_calc_max_input_energy(
                                     frame_data->aec_reference_audio_samples,
-                                    aec_state.aec_main_state.shared_state->num_x_channels);
-    frame_data->aec_corr_factor = aec_calc_corr_factor(&aec_state.aec_main_state, 0);
+                                    aec_state.aec_state.shared_state.num_x_channels);
+    frame_data->aec_corr_factor = aec_calc_corr_factor(&aec_state.aec_state.main_state, 0);
 #if FFVA_MEASURE_AEC
     measure_pack(frame_data, mic0_in, stage1_output[0]);
 #endif
     memcpy(frame_data->samples, stage1_output, AEC_MAX_Y_CHANNELS * appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
 #endif
+}
+
+/* The output goes to tile 0 in the second reference channel, which tile 0 does not read.
+ * The microphone channels stay as the AEC gave them, for the IC and its VNR. */
+static void stage_mic_cleaner(frame_data_t *frame_data)
+{
+    taskENTER_CRITICAL();
+    const uint8_t enabled = mic_cleaner_enabled;
+    const uint8_t start = mic_cleaner_start_pending;
+    const int hold = mic_cleaner_hold_pending;
+    mic_cleaner_start_pending = 0;
+    mic_cleaner_hold_pending = -1;
+    taskEXIT_CRITICAL();
+
+    if (!enabled) {
+        return;
+    }
+    if (start) {
+        mic_cleaner_init(&mic_cleaner_state);
+    }
+    if (hold >= 0) {
+        mic_cleaner_hold(&mic_cleaner_state, hold);
+    }
+    mic_cleaner_process(&mic_cleaner_state,
+                        frame_data->samples[0],
+                        frame_data->samples[1],
+                        frame_data->aec_reference_audio_samples[1]);
+    frame_data->mic_cleaner_active = 1;
 }
 
 static void initialize_pipeline_stages(void)
@@ -218,31 +269,31 @@ static void initialize_pipeline_stages(void)
     configASSERT(delay_buf_state.delay_buf);
 #endif
 
-    aec_init(&aec_state.aec_main_state,
-             &aec_state.aec_shadow_state,
-             &aec_state.aec_shared_state,
-             &aec_state.aec_main_memory_pool[0],
-             &aec_state.aec_shadow_memory_pool[0],
+    /* One thread: the AEC runs in the FreeRTOS task of its pipeline stage */
+    aec_init(&aec_state.aec_state,
              AEC_MAX_Y_CHANNELS,
              AEC_MAX_X_CHANNELS,
              AEC_MAIN_FILTER_PHASES,
-             AEC_SHADOW_FILTER_PHASES);
+             AEC_SHADOW_FILTER_PHASES,
+             &aec_tdist_chans2_threads1);
 }
 
 void audio_pipeline_init(
     void *input_app_data,
     void *output_app_data)
 {
-    const int stage_count = 2;
+    const int stage_count = 3;
 
     const pipeline_stage_t stages[] = {
         (pipeline_stage_t)stage_delay,
         (pipeline_stage_t)stage_aec,
+        (pipeline_stage_t)stage_mic_cleaner,
     };
 
     const configSTACK_DEPTH_TYPE stage_stack_sizes[] = {
         configMINIMAL_STACK_SIZE + RTOS_THREAD_STACK_SIZE(stage_delay) + RTOS_THREAD_STACK_SIZE(audio_pipeline_input_i),
-        configMINIMAL_STACK_SIZE + RTOS_THREAD_STACK_SIZE(stage_aec) + RTOS_THREAD_STACK_SIZE(audio_pipeline_output_i),
+        configMINIMAL_STACK_SIZE + RTOS_THREAD_STACK_SIZE(stage_aec),
+        configMINIMAL_STACK_SIZE + RTOS_THREAD_STACK_SIZE(stage_mic_cleaner) + RTOS_THREAD_STACK_SIZE(audio_pipeline_output_i),
     };
 
     initialize_pipeline_stages();

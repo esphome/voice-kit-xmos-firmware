@@ -54,11 +54,12 @@ void audio_pipeline_set_agc_mode(uint8_t mode);
 void audio_pipeline_agc_reset(void);
 
 /**
- * AGC loss control, lib_agc's residual echo suppressor. With 1, the AGC scales its
- * output down while the speaker plays and nobody speaks (-33 dB) and in silence
- * (-20 dB), and it raises its gain only on near-end speech without playback. It
- * can cut the start of speech during playback, and the wake word model was not
- * trained on its output: turn it on for a session only. 0 (the default) is off.
+ * AGC loss control, the residual echo suppressor of lib_voice's AGC. With 1, the
+ * AGC scales its output down while the speaker plays and nobody speaks (-40 dB),
+ * during speech with playback (-12 dB) and in silence (-26 dB), and it raises its
+ * gain only on near-end speech without playback. It can cut the start of speech
+ * during playback, and the wake word model was not trained on its output: turn it
+ * on for a session only. 0 (the default) is off.
  *
  * Call it on tile 0, where the AGC runs (as is the device control tile).
  */
@@ -99,5 +100,24 @@ void audio_pipeline_set_agc_gain(float gain);
  *   [12..15] frames held since boot, uint32 little-endian
  */
 void audio_pipeline_agc_status(uint8_t status[16]);
+
+/**
+ * Two microphone canceller (see mic_cleaner.h). With 1 it runs after the AEC, and
+ * its output replaces the output of the interference canceller: a television or
+ * music in the room goes, a wake word stays. 0 (the default) is off.
+ *
+ * Call it on the device control tile; it takes effect on the AEC's tile.
+ */
+void audio_pipeline_set_mic_cleaner(uint8_t enabled);
+
+/**
+ * Hold of the two microphone canceller (see mic_cleaner_hold()). 1 starts a hold,
+ * or starts its time limit again. 0 releases it. The host holds the canceller from
+ * the wake word to the end of the command, so that the canceller does not learn
+ * the voice of the user. It has no effect while the canceller is off.
+ *
+ * Call it on the device control tile; it takes effect on the AEC's tile.
+ */
+void audio_pipeline_set_mic_cleaner_hold(uint8_t hold);
 
 #endif /* AUDIO_PIPELINE_H_ */

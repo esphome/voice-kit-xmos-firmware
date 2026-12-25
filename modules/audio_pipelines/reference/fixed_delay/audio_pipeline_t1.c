@@ -38,11 +38,11 @@ static aec_ctx_t DWORD_ALIGNED aec_state = {};
 static volatile int32_t aec_ref_gain_q24 = AEC_REF_GAIN_UNITY;
 
 /* Two microphone canceller (see audio_pipeline_set_mic_cleaner() and
- * audio_pipeline_set_mic_cleaner_hold()). Written by aec_ref_gain_rx(), read by
- * stage_mic_cleaner(). The count tells a new hold command from the last one. */
-static volatile uint8_t mic_cleaner_enabled = 0;
-static volatile uint8_t mic_cleaner_hold_wanted = 0;
-static volatile uint32_t mic_cleaner_hold_commands = 0;
+ * audio_pipeline_set_mic_cleaner_hold()). Both commands can arrive between frames.
+ * Keep the last hold or release after the most recent start. */
+static uint8_t mic_cleaner_enabled;
+static uint8_t mic_cleaner_start_pending;
+static int mic_cleaner_hold_pending = -1;  /* -1: no command, 0: release, 1: hold */
 static mic_cleaner_state_t DWORD_ALIGNED mic_cleaner_state;
 
 static void aec_ref_gain_rx(void *arg)
@@ -57,12 +57,17 @@ static void aec_ref_gain_rx(void *arg)
         } else if (len == MIC_CLEANER_MESSAGE_LEN) {
             uint8_t message[MIC_CLEANER_MESSAGE_LEN];
             rtos_intertile_rx_data(intertile_ctx, message, sizeof(message));
+            taskENTER_CRITICAL();
             if (message[0] == MIC_CLEANER_MESSAGE_ENABLE) {
+                if (message[1] && !mic_cleaner_enabled) {
+                    mic_cleaner_start_pending = 1;
+                    mic_cleaner_hold_pending = -1;
+                }
                 mic_cleaner_enabled = message[1] != 0;
-            } else if (message[0] == MIC_CLEANER_MESSAGE_HOLD) {
-                mic_cleaner_hold_wanted = message[1] != 0;
-                mic_cleaner_hold_commands++;
+            } else if (message[0] == MIC_CLEANER_MESSAGE_HOLD && mic_cleaner_enabled) {
+                mic_cleaner_hold_pending = message[1] != 0;
             }
+            taskEXIT_CRITICAL();
         } else {
             /* Not ours: drain it */
             uint8_t junk[16];
@@ -232,23 +237,22 @@ static void stage_aec(frame_data_t *frame_data)
  * The microphone channels stay as the AEC gave them, for the IC and its VNR. */
 static void stage_mic_cleaner(frame_data_t *frame_data)
 {
-    static uint8_t active = 0;
-    static uint32_t hold_commands = 0;
-
+    taskENTER_CRITICAL();
     const uint8_t enabled = mic_cleaner_enabled;
-    const uint32_t hold_commands_now = mic_cleaner_hold_commands;
-    if (enabled && !active) {
-        mic_cleaner_init(&mic_cleaner_state);
-        /* A hold command from before the start does not count */
-        hold_commands = hold_commands_now;
-    }
-    active = enabled;
+    const uint8_t start = mic_cleaner_start_pending;
+    const int hold = mic_cleaner_hold_pending;
+    mic_cleaner_start_pending = 0;
+    mic_cleaner_hold_pending = -1;
+    taskEXIT_CRITICAL();
+
     if (!enabled) {
         return;
     }
-    if (hold_commands != hold_commands_now) {
-        hold_commands = hold_commands_now;
-        mic_cleaner_hold(&mic_cleaner_state, mic_cleaner_hold_wanted);
+    if (start) {
+        mic_cleaner_init(&mic_cleaner_state);
+    }
+    if (hold >= 0) {
+        mic_cleaner_hold(&mic_cleaner_state, hold);
     }
     mic_cleaner_process(&mic_cleaner_state,
                         frame_data->samples[0],

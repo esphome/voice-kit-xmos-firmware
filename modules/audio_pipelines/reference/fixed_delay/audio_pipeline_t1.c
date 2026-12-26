@@ -210,6 +210,22 @@ static void stage_aec(frame_data_t *frame_data)
 #endif
 }
 
+/* Settings in place of those of aec_init(). With the values of lib_voice the main filter
+ * can stay frozen for about 10 s after the sound on a stereo pair changes. The echo that
+ * is left then hides the wake word.
+ * - Only a copy of the shadow filter ends such a freeze. shadow_mu applies to each
+ *   reference channel, so 1.0 adds up to 2 for two loud channels. That is the stability
+ *   limit, and the shadow filter does not converge. 0.5 adds up to 1.
+ * - The coherence limits decide when the main filter freezes, and mu_coh_time for how
+ *   many frames. These are the values of fwk_voice, which freeze less. */
+static void set_aec_adaption(aec_config_params_t *config)
+{
+    config->shadow_filt_conf.shadow_mu = f64_to_float_s32(0.5);
+    config->coh_mu_conf.coh_thresh_abs = f64_to_float_s32(0.65);
+    config->coh_mu_conf.coh_thresh_slow = f64_to_float_s32(0.9);
+    config->coh_mu_conf.mu_coh_time = 2;
+}
+
 static void initialize_pipeline_stages(void)
 {
 #if (appconfINPUT_SAMPLES_MIC_DELAY_MS != 0)
@@ -225,6 +241,7 @@ static void initialize_pipeline_stages(void)
              AEC_MAIN_FILTER_PHASES,
              AEC_SHADOW_FILTER_PHASES,
              &aec_tdist_chans2_threads1);
+    set_aec_adaption(&aec_state.aec_state.shared_state.config_params);
 }
 
 void audio_pipeline_init(

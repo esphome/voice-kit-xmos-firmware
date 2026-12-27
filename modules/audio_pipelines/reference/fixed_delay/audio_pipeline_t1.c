@@ -75,15 +75,14 @@ static void scale_reference(frame_data_t *frame_data)
     if (gain_q24 == AEC_REF_GAIN_UNITY) {
         return;
     }
-    for (int ch = 0; ch < AEC_MAX_X_CHANNELS; ch++) {
-        int32_t *x = frame_data->aec_reference_audio_samples[ch];
-        for (int i = 0; i < appconfAUDIO_PIPELINE_FRAME_ADVANCE; i++) {
-            int64_t v = ((int64_t)x[i] * gain_q24) >> 24;
-            if (v > INT32_MAX) v = INT32_MAX;
-            if (v < INT32_MIN) v = INT32_MIN;
-            x[i] = (int32_t)v;
-        }
-    }
+    /* The vector unit gives x * c * 2^-30, with saturation. So
+     * x * gain * 2^-24 = (x << shl) * (gain << k) * 2^-30, with shl + k = 6.
+     * The gain is 0 to 127 in Q8.24: gain << k fits in 32 bits. */
+    const unsigned hr = HR_S32(gain_q24);
+    const unsigned k = hr < 6 ? hr : 6;
+    int32_t *x = &frame_data->aec_reference_audio_samples[0][0];
+    vect_s32_scale(x, x, AEC_MAX_X_CHANNELS * appconfAUDIO_PIPELINE_FRAME_ADVANCE,
+                   gain_q24 << k, -(right_shift_t)(6 - k), 0);
 }
 
 /* One reference channel: the mean of both, as a speaker that plays the sum of the

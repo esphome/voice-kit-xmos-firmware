@@ -143,26 +143,58 @@ control_ret_t configuration_servicer_read_cmd(control_resource_info_t *res_info,
         case CONFIGURATION_SERVICER_RESID_VNR_VALUE:
         {
             // rtos_printf("CONFIGURATION_SERVICER_RESID_VNR\n");
-            payload[0] = 0;
-            payload[1] = vnr_value;
+            if (payload_len >= 1 + sizeof(vnr_value))
+            {
+                payload[0] = 0;
+                payload[1] = vnr_value;
+            }
+            else
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+                payload[0] = ret;
+            }
         }
         break;
         case CONFIGURATION_SERVICER_RESID_CHANNEL_0_STAGE:
         {
-            payload[0] = 0;
-            payload[1] = channel_0_stage;
+            if (payload_len >= 2)
+            {
+                payload[0] = 0;
+                payload[1] = channel_0_stage;
+            }
+            else
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+                payload[0] = ret;
+            }
         }
         break;
         case CONFIGURATION_SERVICER_RESID_CHANNEL_1_STAGE:
         {
-            payload[0] = 0;
-            payload[1] = channel_1_stage;
+            if (payload_len >= 2)
+            {
+                payload[0] = 0;
+                payload[1] = channel_1_stage;
+            }
+            else
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+                payload[0] = ret;
+            }
         }
         break;
         case CONFIGURATION_SERVICER_RESID_AEC_REF_GAIN:
         {
-            payload[0] = 0;
-            memcpy(&payload[1], &aec_ref_gain, sizeof(aec_ref_gain));
+            if (payload_len >= 1 + sizeof(aec_ref_gain))
+            {
+                payload[0] = 0;
+                memcpy(&payload[1], &aec_ref_gain, sizeof(aec_ref_gain));
+            }
+            else
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+                payload[0] = ret;
+            }
         }
         break;
 #if ON_TILE(FLASH_TILE_NO)

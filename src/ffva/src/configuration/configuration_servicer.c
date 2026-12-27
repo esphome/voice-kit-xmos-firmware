@@ -253,7 +253,15 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
     {
         case CONFIGURATION_SERVICER_RESID_CHANNEL_0_STAGE:
         {
-            if (payload_len == 1)
+            if (payload_len != 1)
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+            }
+            else if (payload[0] > PIPELINE_STAGE_AGC)
+            {
+                ret = SERVICER_WRONG_PAYLOAD;
+            }
+            else
             {
                 channel_0_stage = payload[0];
             }
@@ -261,7 +269,15 @@ control_ret_t configuration_servicer_write_cmd(control_resource_info_t *res_info
         break;
         case CONFIGURATION_SERVICER_RESID_CHANNEL_1_STAGE:
         {
-            if (payload_len == 1)
+            if (payload_len != 1)
+            {
+                ret = SERVICER_WRONG_COMMAND_LEN;
+            }
+            else if (payload[0] > PIPELINE_STAGE_AGC)
+            {
+                ret = SERVICER_WRONG_PAYLOAD;
+            }
+            else
             {
                 channel_1_stage = payload[0];
             }

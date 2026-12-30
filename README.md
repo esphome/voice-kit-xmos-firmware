@@ -42,6 +42,8 @@ Ensure you have at least `cmake` version 3.21 or higher installed.
 
 On Linux, you also need to ensure that `libtinfo5` is installed with `sudo apt-get install libtinfo5`
 
+The build also needs the `xmos-ai-tools` Python package, version 1.4.5: `pip install xmos-ai-tools==1.4.5`. Its `xcore-opt` program must be on the `PATH`.
+
 These commands must be run from the same terminal where you sourced the XTC environment script, and must be run within the `voice-kit-xmos-firmware` directory.
 
 ```bash

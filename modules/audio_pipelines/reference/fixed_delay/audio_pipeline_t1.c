@@ -65,15 +65,14 @@ static void scale_reference(frame_data_t *frame_data)
     if (gain_q24 == AEC_REF_GAIN_UNITY) {
         return;
     }
-    for (int ch = 0; ch < AEC_MAX_X_CHANNELS; ch++) {
-        int32_t *x = frame_data->aec_reference_audio_samples[ch];
-        for (int i = 0; i < appconfAUDIO_PIPELINE_FRAME_ADVANCE; i++) {
-            int64_t v = ((int64_t)x[i] * gain_q24) >> 24;
-            if (v > INT32_MAX) v = INT32_MAX;
-            if (v < INT32_MIN) v = INT32_MIN;
-            x[i] = (int32_t)v;
-        }
-    }
+    /* The vector unit gives x * c * 2^-30, with saturation. So
+     * x * gain * 2^-24 = (x << shl) * (gain << k) * 2^-30, with shl + k = 6.
+     * The gain is 0 to 127 in Q8.24: gain << k fits in 32 bits. */
+    const unsigned hr = HR_S32(gain_q24);
+    const unsigned k = hr < 6 ? hr : 6;
+    int32_t *x = &frame_data->aec_reference_audio_samples[0][0];
+    vect_s32_scale(x, x, AEC_MAX_X_CHANNELS * appconfAUDIO_PIPELINE_FRAME_ADVANCE,
+                   gain_q24 << k, -(right_shift_t)(6 - k), 0);
 }
 
 static void *audio_pipeline_input_i(void *input_app_data)
@@ -191,23 +190,39 @@ static void stage_aec(frame_data_t *frame_data)
 #endif
     scale_reference(frame_data);
 
-    aec_process_frame_1thread(
-            &aec_state.aec_main_state,
-            &aec_state.aec_shadow_state,
+    aec_process_frame(
+            &aec_state.aec_state,
             stage1_output,
             NULL,
             frame_data->samples,
-            frame_data->aec_reference_audio_samples);
+            frame_data->aec_reference_audio_samples,
+            &frame_data->ref_active_flag);
 
     frame_data->max_ref_energy = aec_calc_max_input_energy(
                                     frame_data->aec_reference_audio_samples,
-                                    aec_state.aec_main_state.shared_state->num_x_channels);
-    frame_data->aec_corr_factor = aec_calc_corr_factor(&aec_state.aec_main_state, 0);
+                                    aec_state.aec_state.shared_state.num_x_channels);
+    frame_data->aec_corr_factor = aec_calc_corr_factor(&aec_state.aec_state.main_state, 0);
 #if FFVA_MEASURE_AEC
     measure_pack(frame_data, mic0_in, stage1_output[0]);
 #endif
     memcpy(frame_data->samples, stage1_output, AEC_MAX_Y_CHANNELS * appconfAUDIO_PIPELINE_FRAME_ADVANCE * sizeof(int32_t));
 #endif
+}
+
+/* Settings in place of those of aec_init(). With the values of lib_voice the main filter
+ * can stay frozen for about 10 s after the sound on a stereo pair changes. The echo that
+ * is left then hides the wake word.
+ * - Only a copy of the shadow filter ends such a freeze. shadow_mu applies to each
+ *   reference channel, so 1.0 adds up to 2 for two loud channels. That is the stability
+ *   limit, and the shadow filter does not converge. 0.5 adds up to 1.
+ * - The coherence limits decide when the main filter freezes, and mu_coh_time for how
+ *   many frames. These are the values of fwk_voice, which freeze less. */
+static void set_aec_adaption(aec_config_params_t *config)
+{
+    config->shadow_filt_conf.shadow_mu = f64_to_float_s32(0.5);
+    config->coh_mu_conf.coh_thresh_abs = f64_to_float_s32(0.65);
+    config->coh_mu_conf.coh_thresh_slow = f64_to_float_s32(0.9);
+    config->coh_mu_conf.mu_coh_time = 2;
 }
 
 static void initialize_pipeline_stages(void)
@@ -218,15 +233,14 @@ static void initialize_pipeline_stages(void)
     configASSERT(delay_buf_state.delay_buf);
 #endif
 
-    aec_init(&aec_state.aec_main_state,
-             &aec_state.aec_shadow_state,
-             &aec_state.aec_shared_state,
-             &aec_state.aec_main_memory_pool[0],
-             &aec_state.aec_shadow_memory_pool[0],
+    /* One thread: the AEC runs in the FreeRTOS task of its pipeline stage */
+    aec_init(&aec_state.aec_state,
              AEC_MAX_Y_CHANNELS,
              AEC_MAX_X_CHANNELS,
              AEC_MAIN_FILTER_PHASES,
-             AEC_SHADOW_FILTER_PHASES);
+             AEC_SHADOW_FILTER_PHASES,
+             &aec_tdist_chans2_threads1);
+    set_aec_adaption(&aec_state.aec_state.shared_state.config_params);
 }
 
 void audio_pipeline_init(

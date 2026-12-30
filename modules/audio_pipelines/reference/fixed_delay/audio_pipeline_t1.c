@@ -36,6 +36,12 @@ static aec_ctx_t DWORD_ALIGNED aec_state = {};
 #define AEC_REF_GAIN_UNITY (1 << 24)
 static volatile int32_t aec_ref_gain_q24 = AEC_REF_GAIN_UNITY;
 
+/* Reference channels of the AEC (see audio_pipeline_set_aec_ref_channels()).
+ * Written by aec_ref_gain_rx(), read by stage_aec(). */
+static volatile uint8_t aec_ref_channels = AEC_MAX_X_CHANNELS;
+/* The channels that the AEC runs with. Only stage_aec() uses it. */
+static uint8_t aec_ref_channels_active = AEC_MAX_X_CHANNELS;
+
 static void aec_ref_gain_rx(void *arg)
 {
     (void) arg;
@@ -45,6 +51,10 @@ static void aec_ref_gain_rx(void *arg)
         if (len == sizeof(gain_q24)) {
             rtos_intertile_rx_data(intertile_ctx, &gain_q24, sizeof(gain_q24));
             aec_ref_gain_q24 = gain_q24;
+        } else if (len == sizeof(uint8_t)) {
+            uint8_t channels;
+            rtos_intertile_rx_data(intertile_ctx, &channels, sizeof(channels));
+            aec_ref_channels = channels;
         } else {
             /* Not ours: drain it */
             uint8_t junk[16];
@@ -73,6 +83,46 @@ static void scale_reference(frame_data_t *frame_data)
     int32_t *x = &frame_data->aec_reference_audio_samples[0][0];
     vect_s32_scale(x, x, AEC_MAX_X_CHANNELS * appconfAUDIO_PIPELINE_FRAME_ADVANCE,
                    gain_q24 << k, -(right_shift_t)(6 - k), 0);
+}
+
+/* One reference channel: the mean of both, as a speaker that plays the sum of the
+ * channels gives it. Channel 1 is not used then. */
+static void mix_reference(frame_data_t *frame_data)
+{
+    int32_t *left = frame_data->aec_reference_audio_samples[0];
+    const int32_t *right = frame_data->aec_reference_audio_samples[1];
+    for (int i = 0; i < appconfAUDIO_PIPELINE_FRAME_ADVANCE; i++) {
+        left[i] = (int32_t)(((int64_t)left[i] + right[i]) >> 1);
+    }
+}
+
+/* Settings in place of those of aec_init(). With the values of lib_voice the main filter
+ * can stay frozen for about 10 s after the sound on a stereo pair changes. The echo that
+ * is left then hides the wake word.
+ * - Only a copy of the shadow filter ends such a freeze. shadow_mu applies to each
+ *   reference channel, so 1.0 adds up to 2 for two loud channels. That is the stability
+ *   limit, and the shadow filter does not converge. 0.5 adds up to 1.
+ * - The coherence limits decide when the main filter freezes, and mu_coh_time for how
+ *   many frames. These are the values of fwk_voice, which freeze less.
+ * One reference channel uses the same settings. */
+static void set_aec_adaption(aec_config_params_t *config)
+{
+    config->shadow_filt_conf.shadow_mu = f64_to_float_s32(0.5);
+    config->coh_mu_conf.coh_thresh_abs = f64_to_float_s32(0.65);
+    config->coh_mu_conf.coh_thresh_slow = f64_to_float_s32(0.9);
+    config->coh_mu_conf.mu_coh_time = 2;
+}
+
+static void init_aec(unsigned ref_channels)
+{
+    /* One thread: the AEC runs in the FreeRTOS task of its pipeline stage */
+    aec_init(&aec_state.aec_state,
+             AEC_MAX_Y_CHANNELS,
+             ref_channels,
+             AEC_MAIN_FILTER_PHASES,
+             AEC_SHADOW_FILTER_PHASES,
+             &aec_tdist_chans2_threads1);
+    set_aec_adaption(&aec_state.aec_state.shared_state.config_params);
 }
 
 static void *audio_pipeline_input_i(void *input_app_data)
@@ -190,6 +240,15 @@ static void stage_aec(frame_data_t *frame_data)
 #endif
     scale_reference(frame_data);
 
+    const uint8_t ref_channels = aec_ref_channels;
+    if (ref_channels != aec_ref_channels_active) {
+        aec_ref_channels_active = ref_channels;
+        init_aec(ref_channels);
+    }
+    if (ref_channels == 1) {
+        mix_reference(frame_data);
+    }
+
     aec_process_frame(
             &aec_state.aec_state,
             stage1_output,
@@ -209,22 +268,6 @@ static void stage_aec(frame_data_t *frame_data)
 #endif
 }
 
-/* Settings in place of those of aec_init(). With the values of lib_voice the main filter
- * can stay frozen for about 10 s after the sound on a stereo pair changes. The echo that
- * is left then hides the wake word.
- * - Only a copy of the shadow filter ends such a freeze. shadow_mu applies to each
- *   reference channel, so 1.0 adds up to 2 for two loud channels. That is the stability
- *   limit, and the shadow filter does not converge. 0.5 adds up to 1.
- * - The coherence limits decide when the main filter freezes, and mu_coh_time for how
- *   many frames. These are the values of fwk_voice, which freeze less. */
-static void set_aec_adaption(aec_config_params_t *config)
-{
-    config->shadow_filt_conf.shadow_mu = f64_to_float_s32(0.5);
-    config->coh_mu_conf.coh_thresh_abs = f64_to_float_s32(0.65);
-    config->coh_mu_conf.coh_thresh_slow = f64_to_float_s32(0.9);
-    config->coh_mu_conf.mu_coh_time = 2;
-}
-
 static void initialize_pipeline_stages(void)
 {
 #if (appconfINPUT_SAMPLES_MIC_DELAY_MS != 0)
@@ -233,14 +276,7 @@ static void initialize_pipeline_stages(void)
     configASSERT(delay_buf_state.delay_buf);
 #endif
 
-    /* One thread: the AEC runs in the FreeRTOS task of its pipeline stage */
-    aec_init(&aec_state.aec_state,
-             AEC_MAX_Y_CHANNELS,
-             AEC_MAX_X_CHANNELS,
-             AEC_MAIN_FILTER_PHASES,
-             AEC_SHADOW_FILTER_PHASES,
-             &aec_tdist_chans2_threads1);
-    set_aec_adaption(&aec_state.aec_state.shared_state.config_params);
+    init_aec(AEC_MAX_X_CHANNELS);
 }
 
 void audio_pipeline_init(

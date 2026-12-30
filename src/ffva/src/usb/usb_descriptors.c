@@ -43,8 +43,8 @@
 #define USB_VID         0x2886
 #define PRODUCT_STR     "ESPHome Voice Kit"
 #define VENDOR_STR      "Seeed Studio"
-// should match APP_VERSION_MAJOR APP_VERSION_MINOR APP_VERSION_PATCH
-#define FIRMWARE_VERSION 0x0141 // for i2s firmware, start from v1.0.0
+// bcdDevice has one hex digit for the patch version. app_conf.h comes with tusb.h.
+#define FIRMWARE_VERSION ((APP_VERSION_MAJOR << 8) | (APP_VERSION_MINOR << 4) | (APP_VERSION_PATCH & 0xF))
 
 //--------------------------------------------------------------------+
 // Device Descriptors

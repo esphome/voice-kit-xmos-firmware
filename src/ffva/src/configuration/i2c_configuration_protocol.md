@@ -8,6 +8,7 @@ The configuration resource has the ID 241.
 
 | Command | Name | Access | Payload |
 | --- | --- | --- | --- |
+| 0x51 | AEC reference channels | read, write | uint8, 1 for the mean of left and right, 2 for separate channels (default). A change resets the echo canceller. |
 | 0x53 | AGC gain floor | read, write | float32, 0 to 1000. Default: 0 |
 | 0x54 | AGC adapt | read, write | uint8, 0 or 1. Default: 1 |
 | 0x55 | AGC gain | write | float32, above 0 to 1000 |

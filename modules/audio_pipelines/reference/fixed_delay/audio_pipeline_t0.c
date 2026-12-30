@@ -383,6 +383,13 @@ void audio_pipeline_set_mic_cleaner_hold(uint8_t hold)
     rtos_intertile_tx(intertile_ctx, appconfAEC_REF_GAIN_PORT, message, sizeof(message));
 }
 
+void audio_pipeline_set_aec_ref_channels(uint8_t channels)
+{
+    /* The AEC's tile tells this message from the gain by its length (audio_pipeline_t1.c) */
+    channels = (channels == 1) ? 1 : 2;
+    rtos_intertile_tx(intertile_ctx, appconfAEC_REF_GAIN_PORT, &channels, sizeof(channels));
+}
+
 void audio_pipeline_init(
     void *input_app_data,
     void *output_app_data)

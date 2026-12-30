@@ -341,6 +341,10 @@ void audio_pipeline_agc_status(uint8_t status[16])
 static void initialize_pipeline_stages(void)
 {
     ic_init(&ic_stage_state.state);
+    /* The IC clears its filter when its output energy is above this ratio of its
+     * input energy. At the library default of 1.5, noise from another speaker
+     * clears it often, and the wake word and the commands get lost. */
+    ic_stage_state.state.ic_adaption_controller_state.adaption_controller_config.fast_ratio_threshold = f32_to_float_s32(4.0f);
 
     ns_init(&ns_stage_state.state);
 

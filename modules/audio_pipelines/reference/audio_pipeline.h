@@ -123,7 +123,7 @@ void audio_pipeline_set_mic_cleaner(uint8_t enabled);
 
 /**
  * Hold of the two microphone canceller (see mic_cleaner_hold()). 1 starts a hold,
- * or starts its time limit again. 0 releases it. The host holds the canceller from
+ * 0 releases it. The host holds the canceller from
  * the wake word to the end of the command, so that the canceller does not learn
  * the voice of the user. It has no effect while the canceller is off.
  *

@@ -31,8 +31,8 @@
 #define CONFIGURATION_SERVICER_RESID_AGC_LOSS_CONTROL   0x56
 /* Two microphone canceller: 1 = on, 0 = off (see audio_pipeline_set_mic_cleaner()) */
 #define CONFIGURATION_SERVICER_RESID_MIC_CLEANER        0x5B
-/* Hold of the two microphone canceller: 1 = start a hold or start its time limit again,
- * 0 = release (see audio_pipeline_set_mic_cleaner_hold()). Write only. */
+/* Hold of the two microphone canceller: 1 = start a hold, 0 = release
+ * (see audio_pipeline_set_mic_cleaner_hold()). Write only. */
 #define CONFIGURATION_SERVICER_RESID_MIC_CLEANER_HOLD   0x5F
 
 // Read only.

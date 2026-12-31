@@ -178,7 +178,7 @@ static void release(mic_cleaner_state_t *state)
 void mic_cleaner_hold(mic_cleaner_state_t *state, unsigned hold)
 {
     if (hold) {
-        state->hold = MIC_CLEANER_HOLD_STEPS;
+        state->hold = 1;
     } else if (state->hold) {
         release(state);
     }
@@ -241,13 +241,7 @@ static void step(mic_cleaner_state_t *state)
         p[2].im = forget * p[2].im + c.im * y.re - c.re * y.im;
     }
 
-    if (hold) {
-        if (hold == 1) {
-            release(state);
-        } else {
-            state->hold = hold - 1;
-        }
-    } else {
+    if (!hold) {
         for (unsigned n = 0; n < MIC_CLEANER_SOLVES; n++) {
             solve_band(state, state->next_solve);
             if (++state->next_solve == MIC_CLEANER_BINS) {

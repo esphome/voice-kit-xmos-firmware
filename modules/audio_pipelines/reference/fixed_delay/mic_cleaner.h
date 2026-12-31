@@ -30,8 +30,6 @@
 #define MIC_CLEANER_SOLVES  (40)
 /* Sets of coefficients of different age: one that waits, one in use, one for a hold */
 #define MIC_CLEANER_SETS    (4)
-/* Longest hold in steps (20 s). A hold ends by itself, for a host that sends no release. */
-#define MIC_CLEANER_HOLD_STEPS (667)
 
 typedef struct {
     /* The last window of each microphone, 1.0 = full scale */
@@ -58,13 +56,13 @@ typedef struct {
     unsigned newest;
     unsigned next_solve;
     unsigned frames;
-    /* Steps that are left of a hold. 0: no hold. */
+    /* 1 from a hold to its release */
     unsigned hold;
 } mic_cleaner_state_t;
 
 void mic_cleaner_init(mic_cleaner_state_t *state);
 
-/* hold != 0: start a hold, or start the time limit of a hold again. In a hold the canceller does
+/* hold != 0: start a hold. In a hold the canceller does
  * not learn, and it uses the oldest coefficients that it has. The host starts a hold when it
  * finds a wake word: these coefficients are from before the wake word, and the speech that
  * follows does not change them.

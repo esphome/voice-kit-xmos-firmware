@@ -62,7 +62,7 @@ typedef struct {
 
 void mic_cleaner_init(mic_cleaner_state_t *state);
 
-/* hold != 0: start a hold. It has no time limit: the host must release it. In a hold the canceller does
+/* hold != 0: start a hold. In a hold the canceller does
  * not learn, and it uses the oldest coefficients that it has. The host starts a hold when it
  * finds a wake word: these coefficients are from before the wake word, and the speech that
  * follows does not change them.

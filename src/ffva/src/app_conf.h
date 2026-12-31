@@ -51,8 +51,10 @@
 /**
  * A positive delay will delay mics
  * A negative delay will delay ref
+ * The delay is a whole number of frames (15 ms). A value between two
+ * multiples of 15 gives the lower one.
  */
-#define appconfINPUT_SAMPLES_MIC_DELAY_MS        40
+#define appconfINPUT_SAMPLES_MIC_DELAY_MS        30
 
 #ifdef appconfPIPELINE_BYPASS
 #define appconfAUDIO_PIPELINE_SKIP_STATIC_DELAY  1

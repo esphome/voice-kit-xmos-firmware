@@ -158,50 +158,21 @@ int audio_pipeline_output(void *output_app_data,
     /* I2S expects sample channel format */
     int32_t tmp[appconfAUDIO_PIPELINE_FRAME_ADVANCE][appconfAUDIO_PIPELINE_CHANNELS];
     int32_t *tmpptr = (int32_t *)output_audio_frames;
+    /* Place of each stage in the frame data, in frames (see frame_data_t). The stage is
+     * read one time for a frame. */
+    static const uint8_t channel_0_place[] = {
+        [PIPELINE_STAGE_NONE] = 4, [PIPELINE_STAGE_AEC] = 1, [PIPELINE_STAGE_IC] = 2,
+        [PIPELINE_STAGE_NS] = 3, [PIPELINE_STAGE_AGC] = 0,
+    };
+    static const uint8_t channel_1_place[] = {
+        [PIPELINE_STAGE_NONE] = 5, [PIPELINE_STAGE_AEC] = 1, [PIPELINE_STAGE_IC] = 2,
+        [PIPELINE_STAGE_NS] = 3, [PIPELINE_STAGE_AGC] = 0,
+    };
+    const int32_t *channel_0 = tmpptr + frame_count * channel_0_place[configuration_get_channel_0_stage()];
+    const int32_t *channel_1 = tmpptr + frame_count * channel_1_place[configuration_get_channel_1_stage()];
     for (int j=0; j<frame_count; j++) {
-        /* ASR output is first */
-        // tmp[j][0] = *(tmpptr+j);                    // proc 0, AGC audio
-        // tmp[j][1] = *(tmpptr+j+(1*frame_count))     // proc 1, mic 1 audio with AEC applied
-        // tmp[j][0] = *(tmpptr+j+(2*frame_count));    // ref 0, overwritten by IC audio
-        // tmp[j][1] = *(tmpptr+j+(3*frame_count));    // ref 1, overwritten by NS audio
-        // tmp[j][0] = *(tmpptr+j+(4*frame_count));    // mic 0
-        // tmp[j][1] = *(tmpptr+j+(5*frame_count));    // mic 1
-
-        enum e_pipeline_processing_stages channel_0_stage = configuration_get_channel_0_stage();
-        if (channel_0_stage == PIPELINE_STAGE_NONE) {
-            // Original microphone audio
-            tmp[j][0] = *(tmpptr + j + (4 * frame_count));
-        } else if (channel_0_stage == PIPELINE_STAGE_AEC) {
-            // AEC cancelled audio
-            tmp[j][0] = *(tmpptr + j + (1 * frame_count)); 
-        } else if (channel_0_stage == PIPELINE_STAGE_IC) {
-            // AEC+IC processed audio
-            tmp[j][0] = *(tmpptr + j + (2 * frame_count));
-        } else if (channel_0_stage == PIPELINE_STAGE_NS) {
-            // AEC+IC+NS processed audio
-            tmp[j][0] = *(tmpptr + j + (3 * frame_count));
-        } else if (channel_0_stage == PIPELINE_STAGE_AGC) {
-            // AEC+IC+NS+AGC processed audio
-            tmp[j][0] = *(tmpptr + j);
-        }
-
-        enum e_pipeline_processing_stages channel_1_stage = configuration_get_channel_1_stage();
-        if (channel_1_stage == PIPELINE_STAGE_NONE) {
-            // Original microphone audio
-            tmp[j][1] = *(tmpptr + j + (5 * frame_count));
-        } else if (channel_1_stage == PIPELINE_STAGE_AEC) {
-            // AEC cancelled audio
-            tmp[j][1] = *(tmpptr + j + (1 * frame_count)); 
-        } else if (channel_1_stage == PIPELINE_STAGE_IC) {
-            // AEC+IC processed audio
-            tmp[j][1] = *(tmpptr + j + (2 * frame_count));
-        } else if (channel_1_stage == PIPELINE_STAGE_NS) {
-            // AEC+IC+NS processed audio
-            tmp[j][1] = *(tmpptr + j + (3 * frame_count));
-        } else if (channel_1_stage == PIPELINE_STAGE_AGC) {
-            // AEC+IC+NS+AGC processed audio
-            tmp[j][1] = *(tmpptr + j);
-        }
+        tmp[j][0] = channel_0[j];
+        tmp[j][1] = channel_1[j];
     }
 
     // // TEST(jerry): output mic data on i2s1

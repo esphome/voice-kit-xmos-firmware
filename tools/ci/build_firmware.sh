@@ -30,6 +30,7 @@ BUILDER_IMAGE="ghcr.io/xmos/xcore_builder@sha256:2e3c38d2c493e8d21d6f3a85e7c565d
 TOOLS_PATH="/XMOS/XTC/15.2.1"
 
 SOURCE_PATH="/build/voice-kit-xmos-firmware"
+AI_TOOLS_PATH="/build/ai_tools"
 
 TARGET="example_ffva_int_fixed_delay"
 
@@ -49,16 +50,6 @@ version_field() {
 }
 VERSION="$(version_field MAJOR).$(version_field MINOR).$(version_field PATCH)"
 
-# The build applies this patch with git when the flag file is absent. Git does
-# not find the repository at the path inside the container when the checkout
-# is a worktree. So apply the patch here.
-TFLITE="$ROOT/modules/inferencing/lib_tflite_micro"
-if [ ! -f "$TFLITE/patched.flag" ]; then
-    git -C "$TFLITE" submodule update -f lib_tflite_micro/submodules/tflite-micro
-    git -C "$TFLITE" apply --directory lib_tflite_micro/submodules/tflite-micro/tensorflow patches/tflite-micro.patch
-    touch "$TFLITE/patched.flag"
-fi
-
 "$CONTAINER_RUNTIME" run --rm \
     -v "$ROOT:$SOURCE_PATH" -w "$SOURCE_PATH" \
     "$BUILDER_IMAGE" bash -c "
@@ -66,6 +57,11 @@ fi
         cd $TOOLS_PATH
         set +u; source SetEnv; set -u
         cd $SOURCE_PATH
+        # lib_voice runs xcore-opt of xmos-ai-tools to convert the VNR model, and
+        # links the inference library of that package. The package needs none of
+        # its Python dependencies for this.
+        pip3 install --quiet --no-deps --require-hashes --target $AI_TOOLS_PATH -r tools/ci/requirements.txt
+        export PYTHONPATH=$AI_TOOLS_PATH PATH=$AI_TOOLS_PATH/bin:\$PATH
         cmake -B build --toolchain xmos_cmake_toolchain/xs3a.cmake
         make -C build -j$JOBS create_upgrade_img_$TARGET 2>&1 | tee build/build.log
     "

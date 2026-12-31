@@ -14,7 +14,7 @@ The configuration resource has the ID 241.
 | 0x55 | AGC gain | write | float32, above 0 to 1000 |
 | 0x56 | AGC loss control | read, write | uint8, 0 or 1. Default: 0 |
 | 0x5B | Two-microphone filter | read, write | uint8, 0 for off (default), 1 for on |
-| 0x5F | Hold the filter coefficients | write | uint8, 1 to start or renew a 20-second hold while the filter is on, 0 to release it |
+| 0x5F | Hold the filter coefficients | write | uint8, 1 to start a hold while the filter is on, 0 to release it. A hold has no time limit |
 | 0x60 | Flash status | read | 5 bytes: status register 1, status register 2, JEDEC ID (3 bytes) |
 
 The flash status command sends only read commands to the flash (0x05, 0x35, 0x9F). It waits until the flash task has completed its operations, so do not send it during a DFU download. The quad enable bit is bit 1 of status register 2.

@@ -9,6 +9,7 @@ target_sources(fixed_delay_aec_ic_ns_agc_2mic_2ref
     INTERFACE
         ${CMAKE_CURRENT_LIST_DIR}/fixed_delay/audio_pipeline_t0.c
         ${CMAKE_CURRENT_LIST_DIR}/fixed_delay/audio_pipeline_t1.c
+        ${CMAKE_CURRENT_LIST_DIR}/fixed_delay/mic_cleaner.c
 )
 target_include_directories(fixed_delay_aec_ic_ns_agc_2mic_2ref
     INTERFACE

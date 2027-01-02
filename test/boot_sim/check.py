@@ -17,8 +17,8 @@ HEAD_BYTES = 4096
 
 # The clock has 6144 changes in each millisecond.
 MIN_PDM_CLOCK_CHANGES = 1000
-# The I2S output repeats one value until the first audio frame comes out of
-# the pipeline. 16 I2S frames are 1 ms of audio.
+# The I2S outputs repeat one value until the first audio frame comes out of
+# the pipeline. 16 different frames are 1 ms of audio.
 MIN_DIFFERENT_I2S_FRAMES = 16
 
 
@@ -42,8 +42,9 @@ def main():
     others = [f"{command} {data}".strip() for _, command, data, _ in flash if command not in READ_COMMANDS]
     i2c = re.findall(r"^I2C (\S+) status=0 version=(\S+)$", log, re.M)
     pdm = re.search(r"^PDM clock_changes=(\d+)$", log, re.M)
-    i2s = re.search(r"^I2S frames=(\d+) different=(\d+)$", log, re.M)
-    messages = [line for line in log.splitlines() if not re.match(r"FLASH |I2C |PDM |I2S |WARNING: ", line)]
+    i2s1 = re.search(r"^I2S1 frames=(\d+) different=(\d+)$", log, re.M)
+    i2s2 = re.search(r"^I2S2 frames=(\d+) different=(\d+)$", log, re.M)
+    messages = [line for line in log.splitlines() if not re.match(r"FLASH |I2C |PDM |I2S[12] |WARNING: ", line)]
 
     checks = [
         (
@@ -76,10 +77,13 @@ def main():
             bool(pdm) and int(pdm.group(1)) >= MIN_PDM_CLOCK_CHANGES,
             f"{pdm.group(1)} changes" if pdm else "no result",
         ),
-        (
-            "Audio frames come out of I2S",
-            bool(i2s) and int(i2s.group(2)) >= MIN_DIFFERENT_I2S_FRAMES,
-            f"{i2s.group(2)} of {i2s.group(1)} frames differ from the frame before" if i2s else "no result",
+        *(
+            (
+                f"Audio frames come out of {name}",
+                bool(i2s) and int(i2s.group(2)) >= MIN_DIFFERENT_I2S_FRAMES,
+                f"{i2s.group(2)} of {i2s.group(1)} frames differ from the frame before" if i2s else "no result",
+            )
+            for name, i2s in (("I2S1, the AEC output", i2s1), ("I2S2", i2s2))
         ),
     ]
 

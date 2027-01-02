@@ -167,6 +167,20 @@ static void *audio_pipeline_input_i(void *input_app_data)
     return frame_data;
 }
 
+#if appconfI2S_ENABLED && appconfI2S_MODE == appconfI2S_MODE_MASTER && !appconfI2S_TDM_ENABLED
+/* Sends the AEC output of both microphones to the host, on the data output of the I2S bus
+ * that brings the reference: microphone 0 is the left channel, microphone 1 the right. */
+static void send_aec_output(const frame_data_t *frame_data)
+{
+    int32_t i2s_frames[appconfAUDIO_PIPELINE_FRAME_ADVANCE][AEC_MAX_Y_CHANNELS];
+    for (int i = 0; i < appconfAUDIO_PIPELINE_FRAME_ADVANCE; i++) {
+        i2s_frames[i][0] = frame_data->samples[0][i];
+        i2s_frames[i][1] = frame_data->samples[1][i];
+    }
+    rtos_i2s_tx(i2s1_ctx, (int32_t *)i2s_frames, appconfAUDIO_PIPELINE_FRAME_ADVANCE, portMAX_DELAY);
+}
+#endif
+
 static int audio_pipeline_output_i(frame_data_t *frame_data,
                                    void *output_app_data)
 {
@@ -174,6 +188,9 @@ static int audio_pipeline_output_i(frame_data_t *frame_data,
                       appconfAUDIOPIPELINE_PORT,
                       frame_data,
                       sizeof(frame_data_t));
+#if appconfI2S_ENABLED && appconfI2S_MODE == appconfI2S_MODE_MASTER && !appconfI2S_TDM_ENABLED
+    send_aec_output(frame_data);
+#endif
     return AUDIO_PIPELINE_FREE_FRAME;
 }
 

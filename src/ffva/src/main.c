@@ -175,12 +175,6 @@ int audio_pipeline_output(void *output_app_data,
         tmp[j][1] = channel_1[j];
     }
 
-    // // TEST(jerry): output mic data on i2s1
-    // rtos_i2s_tx(i2s1_ctx,
-    //             (int32_t*) tmp,
-    //             frame_count,
-    //             portMAX_DELAY);
-    
     // TEST(jerry): output mic data on i2s2
     rtos_i2s_tx(i2s2_ctx,
                 (int32_t*) tmp,
@@ -242,43 +236,27 @@ int audio_pipeline_output(void *output_app_data,
     return AUDIO_PIPELINE_FREE_FRAME;
 }
 
+/* Sends each 16 kHz sample three times, without interpolation. So the host gets the exact
+ * 16 kHz audio when it keeps one of three 48 kHz frames. An underrun repeats the last sample. */
 RTOS_I2S_APP_SEND_FILTER_CALLBACK_ATTR
 size_t i2s_send_upsample_cb(rtos_i2s_t *ctx, void *app_data, int32_t *i2s_frame, size_t i2s_frame_size, int32_t *send_buf, size_t samples_available)
 {
     static int i;
-    static int32_t src_data[2][SRC_FF3V_FIR_TAPS_PER_PHASE] __attribute__((aligned(8)));
+    static int32_t sample[2];
+    size_t samples_read = 0;
 
     xassert(i2s_frame_size == 2);
 
-    i2s_frame[0] = send_buf[0];
-    i2s_frame[1] = send_buf[1];
-
-    switch (i) {
-    case 0:
-        i = 1;
-        if (samples_available >= 2) {
-            // i2s_frame[0] = src_us3_voice_input_sample(src_data[0], src_ff3v_fir_coefs[2], send_buf[0]);
-            // i2s_frame[1] = src_us3_voice_input_sample(src_data[1], src_ff3v_fir_coefs[2], send_buf[1]);
-            return 2;
-        } else {
-            // i2s_frame[0] = src_us3_voice_input_sample(src_data[0], src_ff3v_fir_coefs[2], 0);
-            // i2s_frame[1] = src_us3_voice_input_sample(src_data[1], src_ff3v_fir_coefs[2], 0);
-            return 0;
-        }
-    case 1:
-        i = 2;
-        // i2s_frame[0] = src_us3_voice_get_next_sample(src_data[0], src_ff3v_fir_coefs[1]);
-        // i2s_frame[1] = src_us3_voice_get_next_sample(src_data[1], src_ff3v_fir_coefs[1]);
-        return 0;
-    case 2:
-        i = 0;
-        // i2s_frame[0] = src_us3_voice_get_next_sample(src_data[0], src_ff3v_fir_coefs[0]);
-        // i2s_frame[1] = src_us3_voice_get_next_sample(src_data[1], src_ff3v_fir_coefs[0]);
-        return 0;
-    default:
-        xassert(0);
-        return 0;
+    if (i == 0 && samples_available >= 2) {
+        sample[0] = send_buf[0];
+        sample[1] = send_buf[1];
+        samples_read = 2;
     }
+    i = (i == 2) ? 0 : i + 1;
+
+    i2s_frame[0] = sample[0];
+    i2s_frame[1] = sample[1];
+    return samples_read;
 }
 
 RTOS_I2S_APP_RECEIVE_FILTER_CALLBACK_ATTR

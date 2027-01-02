@@ -82,7 +82,7 @@ UPGRADE="$SOURCE_PATH/dist/ffva_v${VERSION}_upgrade.bin"
             --plugin ./FlashModel.so 'tile[0] XS1_PORT_1B XS1_PORT_1C XS1_PORT_4B flash.bin' \
             --plugin ./ClockModel.so 'tile[1] XS1_PORT_1D tile[0] XS1_PORT_1M' \
             --plugin ./I2cHost.so 'tile[0] XS1_PORT_1N XS1_PORT_1O 50000 5000' \
-            --plugin ./AudioMonitor.so 'tile[1] XS1_PORT_1G tile[0] XS1_PORT_1L XS1_PORT_1P XS1_PORT_1D' \
+            --plugin ./AudioMonitor.so 'tile[1] XS1_PORT_1G tile[1] XS1_PORT_1C XS1_PORT_1B XS1_PORT_1K tile[0] XS1_PORT_1L XS1_PORT_1P XS1_PORT_1D' \
             --max-cycles $((SIM_MS * 600000)) $XE > xsim.log 2>&1 || true
 
         status=0

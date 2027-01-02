@@ -84,7 +84,7 @@ This application features 16kHz and 48kHz audio input and output. The XMOS DPS b
 i2s_send_upsample_cb
 ^^^^^^^^^^^^^^^^^^^^
 
-This function is the |I2S| upsampling callback.
+This function is the |I2S| upsampling callback. It sends each 16kHz sample three times.
 
 i2s_send_downsample_cb
 ^^^^^^^^^^^^^^^^^^^^^^
